@@ -34,5 +34,10 @@
     "build/",
     "includes/",
     "languages/"
-  ]
+  ],
+  "overrides": {
+    "copy-webpack-plugin": {
+      "serialize-javascript": "7.1.4"
+    }
+  }
 }
