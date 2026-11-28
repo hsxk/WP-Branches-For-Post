@@ -89,6 +89,11 @@ jobs:
           cp package-lock.json /tmp/wbfp-audit/original-lock.json
           # A candidate only. Never commit, deploy or execute lifecycle scripts here.
           npm audit fix --package-lock-only --ignore-scripts --audit-level=high > /tmp/wbfp-audit/fix.log 2>&1 || true
+          # Test a scoped fix for the remaining build-only vulnerability.
+          # Do not modify the checked-in manifest or lock automatically.
+          npm pkg set 'overrides.copy-webpack-plugin.serialize-javascript=7.1.4'
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node -e 'console.log("WBFP_CANDIDATE_MANIFEST " + JSON.stringify(require("./package.json")))'
           npm audit --json > /tmp/wbfp-audit/full-audit.json || true
           npm audit --omit=dev --json > /tmp/wbfp-audit/runtime-audit.json || true
           cp package-lock.json /tmp/wbfp-audit/package-lock.json
