@@ -142,6 +142,17 @@ jobs:
             '/phpcs\.xml\.dist$'
             '/\.distignore$'
           )
+          # Verify the artifact itself, not just the source tree.
+          unzip -tq "$zip"
+          version="$(node -p "require('./package.json').version")"
+          plugin_entry="$(grep -E '/post-branch\.php$' /tmp/release-files.txt)"
+          readme_entry="$(grep -E '/README\.txt$' /tmp/release-files.txt)"
+          unzip -p "$zip" "$plugin_entry" > /tmp/wbfp-release-plugin.php
+          unzip -p "$zip" "$readme_entry" > /tmp/wbfp-release-readme.txt
+          grep -Fq "define( 'WBFP_VERSION', '${version}' );" /tmp/wbfp-release-plugin.php
+          grep -Fxq "Stable tag: ${version}" /tmp/wbfp-release-readme.txt
+          cmp post-branch.php /tmp/wbfp-release-plugin.php
+          cmp README.txt /tmp/wbfp-release-readme.txt
           for pattern in "${forbidden[@]}"; do
             if grep -Eq "$pattern" /tmp/release-files.txt; then
               echo "Forbidden development path in release ZIP: $pattern"
