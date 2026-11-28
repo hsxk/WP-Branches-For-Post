@@ -4,7 +4,7 @@ Tags: post branch, editorial workflow, staging, revision, gutenberg
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.3.3
+Stable tag: 2.3.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -16,7 +16,7 @@ WP Branches For Post adds a Git-like editorial workflow to WordPress.
 
 When a published page or post needs a larger edit, you do not have to change the live content directly. Create a private working branch, edit it in the normal WordPress editor, review the differences, and merge only when you are ready. The public original keeps its post ID, URL and publication identity throughout the workflow.
 
-Version 2.3.3 also sets the branch language before copying translated categories and tags on Polylang sites. Version 2.3.2 stopped copying internal translation groups. Regular editorial taxonomies, including language and categories, remain supported. Version 2.3 adds selective, per-field conflict resolution inside Gutenberg; independent reviewers can approve the exact proposed Original/Branch decisions before a guarded merge. Version 2.2 introduced editorial approvals, scheduling and conservative block-aware merging.
+Version 2.3.4 is a maintenance release that refreshes the editor tooling and dependencies without introducing new editorial features. Version 2.3.3 also sets the branch language before copying translated categories and tags on Polylang sites. Version 2.3.2 stopped copying internal translation groups. Regular editorial taxonomies, including language and categories, remain supported. Version 2.3 adds selective, per-field conflict resolution inside Gutenberg; independent reviewers can approve the exact proposed Original/Branch decisions before a guarded merge. Version 2.2 introduced editorial approvals, scheduling and conservative block-aware merging.
 
 == What's new in 2.3.0 ==
 
@@ -306,6 +306,11 @@ The Block Editor source is in `src/index.js` and is built with `@wordpress/scrip
 Human-readable source code and build tooling are maintained at https://github.com/hsxk/WP-Branches-For-Post/.
 
 == Changelog ==
+
+= 2.3.4 =
+* Refreshed WordPress JavaScript dependencies and build tooling.
+* Retained the existing branching, merge, editorial review and Polylang behavior.
+* Kept the WordPress 6.6 and PHP 8.2 minimum requirements.
 
 = 2.3.3 =
 * Fixed Polylang multilingual branch creation when the new draft initially uses the site default language: synchronize its intended language before category and tag terms.

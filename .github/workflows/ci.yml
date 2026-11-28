@@ -32,6 +32,8 @@ jobs:
         run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
       - name: Install Composer dependencies
         run: composer install --no-interaction --no-progress
+      - name: Audit Composer dependencies
+        run: composer audit --locked --no-interaction
       - name: WordPress Coding Standards
         run: composer run lint
 
@@ -55,6 +57,9 @@ jobs:
           grep -Eq "^[[:space:]]*\* Version:[[:space:]]+${version}$" post-branch.php
           grep -Fq "define( 'WBFP_VERSION', '${version}' );" post-branch.php
           grep -Eq "^Stable tag:[[:space:]]+${version}$" README.txt
+          node -e 'const p=require("./package.json"), l=require("./package-lock.json"); if (l.version !== p.version || l.packages[""].version !== p.version) process.exit(1)'
+      - name: Audit JavaScript dependencies (high severity gate)
+        run: npm audit --audit-level=high
       - name: JavaScript lint
         run: npm run lint:js
       - name: CSS lint
