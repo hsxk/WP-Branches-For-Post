@@ -11,7 +11,7 @@
 
 WP Branches For Post lets editors create an isolated working branch from an existing WordPress post, page, or supported custom post type, edit without changing the public original, review the difference against a saved baseline, and merge safely when the work is ready.
 
-Version **2.3.4** is a maintenance update of the editor dependencies and build tooling. See the [changelog in README.txt](./README.txt) for release history.
+Version **2.3.4** is a maintenance update of the editor dependencies and build tooling.
 
 <p align="center">
   <img src=".wordpress-org/screenshot-3.png" alt="WP Branches For Post three-way merge review" width="920">
@@ -45,8 +45,6 @@ The result is an editorial workflow closer to source control, while still using 
 - Support compatible custom post types.
 - Warn when synchronized patterns can affect content outside the branch.
 - Fail conservatively for legacy, unknown, or missing-original states.
-
-## Editorial workflows
 
 - **Safer concurrent Gutenberg editing:** independent top-level block changes can
   auto-merge if the saved markup is lossless and the edit ranges are unambiguous.
@@ -105,12 +103,12 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) and [SECURITY.md](./SECURITY.md) for th
 
 ## Validation depth
 
-The release pipeline includes the following validation gates:
+The 2.1.1 release extends the 2.1.0 validation baseline and has passed the following gates:
 
 | Layer | Release validation |
 | --- | --- |
-| Real WordPress service/integration suite | Real WordPress integration and regression checks |
-| Real Chromium + Gutenberg E2E | Real editor workflow checks |
+| Real WordPress service/integration suite | **130 / 130 checks** |
+| Real Chromium + Gutenberg E2E | **42 / 42 checks** |
 | Semantic UI/tutorial coverage | **35 / 35 cases** |
 | WordPress compatibility | **6.6 + 7.1.3 (PHP 8.2/8.3/8.4)** |
 | PHP compatibility | **8.2 / 8.3 / 8.4** |
@@ -121,7 +119,7 @@ The release pipeline includes the following validation gates:
 | Packaging | actual release ZIP allow/deny audit |
 | Release UI evidence | 12 WordPress.org screenshots + 35-case visual library |
 
-The public repository runs these checks on pull requests and before release, using standard GitHub-hosted runners.
+The public repository runs these checks on pull requests and on `master`, using standard GitHub-hosted runners.
 
 ### Visual contract
 

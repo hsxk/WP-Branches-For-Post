@@ -16,8 +16,6 @@ WP Branches For Post adds a Git-like editorial workflow to WordPress.
 
 When a published page or post needs a larger edit, you do not have to change the live content directly. Create a private working branch, edit it in the normal WordPress editor, review the differences, and merge only when you are ready. The public original keeps its post ID, URL and publication identity throughout the workflow.
 
-== Conflict resolution and editorial review ==
-
 * Resolve eligible conflicting post fields individually in Gutenberg; choose current Original or Branch, review the three-way comparison and confirm before merging.
 * For sites requiring independent approval, submit exactly which conflicting values you want kept; a separate authorized reviewer approves those specific choices and the current content snapshot.
 * Refuse incomplete or modified choices, stale reviews, unsafe or unsupported fields, and attempts to substitute different choices after approval.
@@ -26,15 +24,11 @@ When a published page or post needs a larger edit, you do not have to change the
 * Improve responsive and keyboard-operated workflow controls.
 * Tested with real WordPress 7.1.3 / PHP 8.2, 8.3 and 8.4 installations, WordPress 6.6 baseline, Gutenberg browser automation, and popular editor/SEO plugin coexistence.
 
-== Editorial approvals and scheduled merges ==
-
 * Merge independent Gutenberg top-level block edits while safely rejecting ambiguous or overlapping changes.
 * Request independent editorial approval; administrators may require approval for every branch merge.
 * Schedule safe merges for a future site-local time, with renewed permission, approval and conflict checks at execution.
 * Find pending editorial reviews under Tools > Branch Workflow; use the branch admin-bar and post-list shortcuts.
 * Safely synchronize independent Yoast SEO, Elementor and ACF metadata changes.
-
-Review and scheduled merge behavior use the same original-preserving merge service as manual actions. Scheduled merges depend on WP-Cron and may run later than the selected time on low-traffic sites.
 
 = The workflow at a glance =
 
