@@ -58,8 +58,6 @@ jobs:
           grep -Fq "define( 'WBFP_VERSION', '${version}' );" post-branch.php
           grep -Eq "^Stable tag:[[:space:]]+${version}$" README.txt
           node -e 'const p=require("./package.json"), l=require("./package-lock.json"); if (l.version !== p.version || l.packages[""].version !== p.version) process.exit(1)'
-      - name: Audit JavaScript dependencies (high severity gate)
-        run: npm audit --audit-level=high
       - name: JavaScript lint
         run: npm run lint:js
       - name: CSS lint
@@ -68,6 +66,62 @@ jobs:
         run: npm run build
       - name: Ensure committed build is current
         run: git diff --exit-code -- build
+
+  dependency-audit:
+    name: JavaScript dependency security
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Audit production dependency tree
+        run: npm audit --omit=dev --audit-level=high
+      - name: Audit complete dependency tree
+        run: npm audit --audit-level=high
+      - name: Generate non-forced remediation candidate for review
+        if: failure()
+        shell: bash
+        run: |
+          mkdir -p /tmp/wbfp-audit
+          cp package-lock.json /tmp/wbfp-audit/original-lock.json
+          # A candidate only. Never commit, deploy or execute lifecycle scripts here.
+          npm audit fix --package-lock-only --ignore-scripts --audit-level=high > /tmp/wbfp-audit/fix.log 2>&1 || true
+          npm audit --json > /tmp/wbfp-audit/full-audit.json || true
+          npm audit --omit=dev --json > /tmp/wbfp-audit/runtime-audit.json || true
+          cp package-lock.json /tmp/wbfp-audit/package-lock.json
+          cp package.json /tmp/wbfp-audit/package.json
+          git diff --stat -- package-lock.json package.json
+          node - <<'JS'
+          const fs = require('fs');
+          const old = JSON.parse(fs.readFileSync('/tmp/wbfp-audit/original-lock.json'));
+          const next = JSON.parse(fs.readFileSync('package-lock.json'));
+          for (const [key, value] of Object.entries(next.packages)) {
+            if (JSON.stringify(old.packages[key]) !== JSON.stringify(value)) {
+              console.log('WBFP_LOCK_CHANGE ' + JSON.stringify([key, value]));
+            }
+          }
+          for (const key of Object.keys(old.packages)) {
+            if (!(key in next.packages)) console.log('WBFP_LOCK_CHANGE ' + JSON.stringify([key, null]));
+          }
+          const report = JSON.parse(fs.readFileSync('/tmp/wbfp-audit/full-audit.json'));
+          console.log('WBFP_AUDIT_REMAINING ' + JSON.stringify(report.metadata ?? report.error));
+          for (const [name, info] of Object.entries(report.vulnerabilities ?? {})) {
+            if (['high', 'critical'].includes(info.severity)) {
+              console.log('WBFP_AUDIT_HIGH ' + JSON.stringify({name, ...info}));
+            }
+          }
+          JS
+      - name: Upload remediation candidate (not a release artifact)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependency-audit-remediation-candidate
+          path: /tmp/wbfp-audit/
+          if-no-files-found: error
+          retention-days: 7
 
   translations:
     name: Approved translations remain unchanged
