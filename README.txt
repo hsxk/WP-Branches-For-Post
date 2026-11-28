@@ -16,9 +16,7 @@ WP Branches For Post adds a Git-like editorial workflow to WordPress.
 
 When a published page or post needs a larger edit, you do not have to change the live content directly. Create a private working branch, edit it in the normal WordPress editor, review the differences, and merge only when you are ready. The public original keeps its post ID, URL and publication identity throughout the workflow.
 
-Version 2.3.4 is a maintenance release that refreshes the editor tooling and dependencies without introducing new editorial features. Version 2.3.3 also sets the branch language before copying translated categories and tags on Polylang sites. Version 2.3.2 stopped copying internal translation groups. Regular editorial taxonomies, including language and categories, remain supported. Version 2.3 adds selective, per-field conflict resolution inside Gutenberg; independent reviewers can approve the exact proposed Original/Branch decisions before a guarded merge. Version 2.2 introduced editorial approvals, scheduling and conservative block-aware merging.
-
-== What's new in 2.3.0 ==
+== Conflict resolution and editorial review ==
 
 * Resolve eligible conflicting post fields individually in Gutenberg; choose current Original or Branch, review the three-way comparison and confirm before merging.
 * For sites requiring independent approval, submit exactly which conflicting values you want kept; a separate authorized reviewer approves those specific choices and the current content snapshot.
@@ -28,9 +26,7 @@ Version 2.3.4 is a maintenance release that refreshes the editor tooling and dep
 * Improve responsive and keyboard-operated workflow controls.
 * Tested with real WordPress 7.1.3 / PHP 8.2, 8.3 and 8.4 installations, WordPress 6.6 baseline, Gutenberg browser automation, and popular editor/SEO plugin coexistence.
 
-Some newly introduced workflow interface messages fall back to English pending separately approved Japanese and Chinese translations; existing approved translation catalogs are preserved.
-
-== What's new in 2.2.0 ==
+== Editorial approvals and scheduled merges ==
 
 * Merge independent Gutenberg top-level block edits while safely rejecting ambiguous or overlapping changes.
 * Request independent editorial approval; administrators may require approval for every branch merge.
@@ -38,7 +34,7 @@ Some newly introduced workflow interface messages fall back to English pending s
 * Find pending editorial reviews under Tools > Branch Workflow; use the branch admin-bar and post-list shortcuts.
 * Safely synchronize independent Yoast SEO, Elementor and ACF metadata changes.
 
-Review and scheduled merge behavior use the same original-preserving merge service as manual actions. Scheduled merges depend on WP-Cron and may run later than the selected time on low-traffic sites. New workflow labels are available in English until their translations are separately reviewed; existing translations are unaffected.
+Review and scheduled merge behavior use the same original-preserving merge service as manual actions. Scheduled merges depend on WP-Cron and may run later than the selected time on low-traffic sites.
 
 = The workflow at a glance =
 
