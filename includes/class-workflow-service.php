@@ -49,8 +49,8 @@ final class Workflow_Service {
 	/**
 	 * Initialize editorial workflow services.
 	 *
-	 * @param Branch_Service $branches branches.
-	 * @param Merge_Service  $merges merges.
+	 * @param Branch_Service $branches Branch relationship and analysis service.
+	 * @param Merge_Service  $merges   Service that executes reviewed merges.
 	 */
 	public function __construct( Branch_Service $branches, Merge_Service $merges ) {
 		$this->branches = $branches;
@@ -58,7 +58,9 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Register admin workflow and secure automated execution.
+	 * Register the workflow screen, REST routes, cron handler and list shortcuts.
+	 *
+	 * @return void
 	 */
 	public function register_hooks(): void {
 		add_action( self::CRON_HOOK, array( $this, 'execute_schedule' ), 10, 2 );
@@ -74,19 +76,27 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Optional site-wide enforcement; extensions may impose stricter policy.
+	 * Determine whether a branch needs independent approval before it can be merged.
 	 *
-	 * @param int $branch_id branch id.
-	 * @param int $original_id original id.
+	 * The site-wide "wbfp_require_approval" option is the default; the filter of the
+	 * same name lets extensions apply a different policy per branch.
+	 *
+	 * @param int $branch_id   Branch post ID.
+	 * @param int $original_id Original post ID.
+	 * @return bool
 	 */
 	public static function requires_approval( int $branch_id, int $original_id ): bool {
 		return (bool) apply_filters( 'wbfp_require_approval', (bool) get_option( 'wbfp_require_approval', false ), $branch_id, $original_id );
 	}
 
 	/**
-	 * Current fingerprint changes on content, identity, baseline, or relationship edits.
+	 * Build a fingerprint of everything a reviewer or scheduler looked at.
 	 *
-	 * @param int $branch_id branch id.
+	 * The token changes when the branch, the original, the baseline or the
+	 * relationship between them changes, which invalidates approvals and schedules.
+	 *
+	 * @param int $branch_id Branch post ID.
+	 * @return string SHA-256 token, or an empty string when the state cannot be verified.
 	 */
 	public function state_token( int $branch_id ): string {
 		if ( ! $this->branches->is_branch( $branch_id ) || ! get_post( $branch_id ) ) {
@@ -112,9 +122,14 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Approval must match the *current* content, not just an old status flag.
+	 * Determine whether a branch holds an approval that is still valid right now.
 	 *
-	 * @param int $branch_id branch id.
+	 * A stored "approved" flag is not enough: the content fingerprint and any conflict
+	 * choices must match what was approved, and the reviewer must still be allowed to
+	 * approve this post.
+	 *
+	 * @param int $branch_id Branch post ID.
+	 * @return bool
 	 */
 	public function is_approved( int $branch_id ): bool {
 		$stored            = (string) get_post_meta( $branch_id, self::META_REVIEW_TOKEN, true );
@@ -144,11 +159,12 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * A direct merge must never silently bypass an enabled approval policy.
+	 * Enforce the approval policy so that a direct merge can never bypass it.
 	 *
-	 * @param int                  $branch_id branch id.
-	 * @param int                  $original_id original id.
-	 * @param array<string,string> $resolutions Selected conflict values.
+	 * @param int                  $branch_id   Branch post ID.
+	 * @param int                  $original_id Original post ID.
+	 * @param array<string,string> $resolutions Conflict choices submitted with the merge.
+	 * @return \WP_Error|null Error when the merge must be blocked, otherwise null.
 	 */
 	public function merge_gate( int $branch_id, int $original_id, array $resolutions = array() ): ?\WP_Error {
 		if ( ! self::requires_approval( $branch_id, $original_id ) ) {
@@ -182,10 +198,13 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Any branch editor can ask an independent reviewer to inspect changes.
+	 * Submit the current state of a branch for review.
 	 *
-	 * @param int                  $branch_id branch id.
-	 * @param array<string,string> $resolutions Proposed conflict selections.
+	 * Any earlier approval and pending schedule are discarded.
+	 *
+	 * @param int                  $branch_id   Branch post ID.
+	 * @param array<string,string> $resolutions Proposed choice for every conflicting field.
+	 * @return true|\WP_Error
 	 */
 	public function request_review( int $branch_id, array $resolutions = array() ) {
 		if ( ! $this->can_edit( $branch_id ) ) {
@@ -223,11 +242,12 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Approvals are scoped to the exact reviewed state.
+	 * Approve or reject the exact state that was submitted for review.
 	 *
-	 * @param int    $branch_id branch id.
-	 * @param bool   $approve approve.
-	 * @param string $note note.
+	 * @param int    $branch_id Branch post ID.
+	 * @param bool   $approve   True to approve, false to request changes.
+	 * @param string $note      Optional feedback, truncated to 2000 characters.
+	 * @return true|\WP_Error
 	 */
 	public function decide( int $branch_id, bool $approve, string $note = '' ) {
 		if ( ! $this->can_review( $branch_id ) ) {
@@ -281,11 +301,14 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Only the exact currently conflicting, explicitly allowlisted fields
-	 * can be submitted as an independent-review resolution proposal.
+	 * Check that conflict choices fit the current analysis.
 	 *
-	 * @param array<string,mixed>  $analysis Current branch analysis.
+	 * A conflicted branch needs a choice for exactly the conflicting, allowlisted
+	 * fields. A branch without conflicts must not carry any choices.
+	 *
+	 * @param array<string,mixed>  $analysis    Current branch analysis.
 	 * @param array<string,string> $resolutions Proposed choices.
+	 * @return bool
 	 */
 	private function valid_resolution_proposal( array $analysis, array $resolutions ): bool {
 		if ( Branch_Service::CONFLICT_CONFLICT !== ( $analysis['state'] ?? '' ) ) {
@@ -299,11 +322,14 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Schedule using an absolute Unix timestamp, never the branch post_status.
-	 * The original remains published until a separately authorized cron merge.
+	 * Schedule a one-time merge through WP-Cron.
 	 *
-	 * @param int $branch_id branch id.
-	 * @param int $timestamp timestamp.
+	 * The time is an absolute Unix timestamp; the branch post status is not used. The
+	 * original stays published and unchanged until the cron merge runs.
+	 *
+	 * @param int $branch_id Branch post ID.
+	 * @param int $timestamp When to merge, between one minute and one year from now.
+	 * @return true|\WP_Error
 	 */
 	public function schedule( int $branch_id, int $timestamp ) {
 		if ( ! $this->can_edit( $branch_id ) ) {
@@ -343,9 +369,10 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Cancel the pending branch merge.
+	 * Cancel the pending scheduled merge of a branch.
 	 *
-	 * @param int $branch_id branch id.
+	 * @param int $branch_id Branch post ID.
+	 * @return true|\WP_Error
 	 */
 	public function cancel( int $branch_id ) {
 		if ( ! $this->can_edit( $branch_id ) ) {
@@ -356,12 +383,15 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Execute only the exact queued event once it is due. The random event
-	 * identity prevents a stale callback from executing a newer reschedule.
-	 * Never force conflicts or bypass role/approval checks.
+	 * Run a scheduled merge once it is due.
 	 *
-	 * @param int    $branch_id Branch post.
-	 * @param string $event_id Unique ID passed through the cron event.
+	 * The merge runs as the user who scheduled it, so their current permissions and
+	 * the approval policy still apply, and conflicts are never forced. The random
+	 * event ID stops a stale cron callback from executing a newer schedule.
+	 *
+	 * @param int    $branch_id Branch post ID.
+	 * @param string $event_id  Unique ID passed through the cron event.
+	 * @return void
 	 */
 	public function execute_schedule( int $branch_id, string $event_id = '' ): void {
 		$expected_event = (string) get_post_meta( $branch_id, self::META_SCHEDULE_EVENT_ID, true );
@@ -400,18 +430,23 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Clear a branch's pending schedule when its lifecycle ends.
+	 * Clear a pending schedule after a branch is merged or discarded.
 	 *
-	 * @param int $branch_id branch id.
+	 * @param int $branch_id Branch post ID.
+	 * @return void
 	 */
 	public function on_branch_merged( int $branch_id ): void {
 		$this->cancel_event( $branch_id );
 	}
 
 	/**
-	 * Editor capability on both sides is required even when a workflow URL is known.
+	 * Determine whether the current user may manage the workflow of a branch.
 	 *
-	 * @param int $branch_id branch id.
+	 * Requires an active draft branch, a usable original of the same post type, and
+	 * edit permission on both posts.
+	 *
+	 * @param int $branch_id Branch post ID.
+	 * @return bool
 	 */
 	private function can_edit( int $branch_id ): bool {
 		$original_id = $this->branches->get_original_id( $branch_id );
@@ -425,9 +460,12 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Remove the private schedule metadata.
+	 * Delete the metadata describing a pending schedule.
 	 *
-	 * @param int $branch_id branch id.
+	 * The last schedule error is kept so it can still be shown to editors.
+	 *
+	 * @param int $branch_id Branch post ID.
+	 * @return void
 	 */
 	private function clear_schedule_meta( int $branch_id ): void {
 		delete_post_meta( $branch_id, self::META_SCHEDULE_AT );
@@ -437,9 +475,10 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Cancel the exact pending scheduled event.
+	 * Remove the queued cron event of a branch together with its metadata.
 	 *
-	 * @param int $branch_id branch id.
+	 * @param int $branch_id Branch post ID.
+	 * @return void
 	 */
 	private function cancel_event( int $branch_id ): void {
 		$event_id = (string) get_post_meta( $branch_id, self::META_SCHEDULE_EVENT_ID, true );
@@ -453,10 +492,11 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Make the workflow discoverable on every supported post list.
+	 * Add a "Review / schedule" link to branch rows in post list tables.
 	 *
-	 * @param array    $actions actions.
-	 * @param \WP_Post $post post.
+	 * @param array<string,string> $actions Existing row actions.
+	 * @param \WP_Post             $post    Row post.
+	 * @return array<string,string>
 	 */
 	public function row_action( array $actions, \WP_Post $post ): array {
 		if ( $this->can_edit( $post->ID ) ) {
@@ -466,9 +506,10 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Add a direct entry to the workflow while editing a draft branch.
+	 * Add a workflow shortcut to the admin bar while editing a draft branch.
 	 *
-	 * @param \WP_Admin_Bar $bar bar.
+	 * @param \WP_Admin_Bar $bar WordPress admin bar.
+	 * @return void
 	 */
 	public function admin_bar( \WP_Admin_Bar $bar ): void {
 		if ( ! is_admin() || ! function_exists( 'get_current_screen' ) ) {
@@ -489,7 +530,9 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Site owner can turn on independent approval without writing custom code.
+	 * Register the setting that lets site owners require independent approval.
+	 *
+	 * @return void
 	 */
 	public function register_settings(): void {
 		register_setting(
@@ -504,14 +547,24 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Register the workflow Tools screen.
+	 * Register the "Branch Workflow" screen under Tools.
+	 *
+	 * The menu only needs "read" because the screen filters what each user can see
+	 * and checks permissions for every action.
+	 *
+	 * @return void
 	 */
 	public function admin_menu(): void {
 		add_submenu_page( 'tools.php', __( 'Post Branch Workflow', 'wp-branches-for-post' ), __( 'Branch Workflow', 'wp-branches-for-post' ), 'read', 'wbfp-workflow', array( $this, 'admin_page' ) );
 	}
 
 	/**
-	 * Render the safe workflow management screen.
+	 * Render the workflow screen.
+	 *
+	 * Without a manageable branch in the request it lists pending reviews; with one it
+	 * shows that branch's review status, actions and schedule.
+	 *
+	 * @return void
 	 */
 	public function admin_page(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only branch selector; all mutations require a separate POST nonce.
@@ -598,7 +651,9 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Show a permission-filtered queue instead of requiring reviewers to know a branch ID.
+	 * List the pending reviews the current user is allowed to decide.
+	 *
+	 * @return void
 	 */
 	private function pending_review_queue(): void {
 		$query = new \WP_Query(
@@ -638,7 +693,9 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Shared settings form, also accessible without a selected branch.
+	 * Render the site-wide approval setting. Callers check "manage_options" first.
+	 *
+	 * @return void
 	 */
 	private function settings_form(): void {
 		echo '<hr><h2>' . esc_html__( 'Site-wide approval policy', 'wp-branches-for-post' ) . '</h2><form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
@@ -650,12 +707,13 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Render a nonce-protected editorial workflow action form.
+	 * Render a nonce-protected form for one workflow action.
 	 *
-	 * @param int    $branch_id Branch ID. @param string $operation Action. @param string $label Button. @param bool $feedback Whether to show a note input.
-	 * @param string $operation operation.
-	 * @param string $label label.
-	 * @param bool   $feedback feedback.
+	 * @param int    $branch_id Branch post ID.
+	 * @param string $operation Operation name: request, approve, reject or cancel.
+	 * @param string $label     Submit button label.
+	 * @param bool   $feedback  Whether to show the review note field.
+	 * @return void
 	 */
 	private function form( int $branch_id, string $operation, string $label, bool $feedback = false ): void {
 		echo '<form method="post" style="margin:12px 0" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
@@ -669,7 +727,9 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * CSRF-protected action shared by Classic Editor and Block Editor.
+	 * Handle the workflow forms posted from the Tools screen.
+	 *
+	 * @return void
 	 */
 	public function admin_action(): void {
 		$branch_id = isset( $_POST['branch_id'] ) ? absint( wp_unslash( $_POST['branch_id'] ) ) : 0;
@@ -701,13 +761,14 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Reuse the same service validation for forms and REST requests.
+	 * Run one workflow operation, so that forms and REST share the same validation.
 	 *
-	 * @param int                  $branch_id branch id.
-	 * @param string               $action action.
-	 * @param string               $note note.
-	 * @param string               $when when.
-	 * @param array<string,string> $resolutions Review proposal choices.
+	 * @param int                  $branch_id   Branch post ID.
+	 * @param string               $action      One of request, approve, reject, schedule or cancel.
+	 * @param string               $note        Review feedback, used by approve and reject.
+	 * @param string               $when        Site-local "Y-m-d\TH:i" time, used by schedule.
+	 * @param array<string,string> $resolutions Conflict choices, used by request.
+	 * @return true|\WP_Error
 	 */
 	private function operate( int $branch_id, string $action, string $note = '', string $when = '', array $resolutions = array() ) {
 		switch ( $action ) {
@@ -731,9 +792,10 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Return compact workflow state to authenticated editors without exposing raw metadata.
+	 * Return the workflow state of a branch without exposing internal fingerprints.
 	 *
-	 * @param \WP_REST_Request $request request.
+	 * @param \WP_REST_Request $request REST request.
+	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function rest_status( \WP_REST_Request $request ) {
 		$branch_id = (int) $request['id'];
@@ -758,7 +820,9 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Register the authenticated WordPress REST routes.
+	 * Register the REST routes that read and change the workflow of a branch.
+	 *
+	 * @return void
 	 */
 	public function register_routes(): void {
 		register_rest_route(
