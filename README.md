@@ -155,7 +155,7 @@ Browse the complete [35-case tutorial evidence library](./docs/tutorial-2.1/READ
 ## Compatibility
 
 - WordPress **6.6+**
-- Tested through WordPress **7.1**
+- Tested through WordPress **7.2**
 - PHP **8.2+**
 - Block Editor / Gutenberg
 - Classic Editor integration
