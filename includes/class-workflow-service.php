@@ -121,6 +121,7 @@ final class Workflow_Service {
 		$now               = $this->state_token( $branch_id );
 		$reviewer          = (int) get_post_meta( $branch_id, self::META_REVIEW_BY, true );
 		$creator           = (int) get_post_meta( $branch_id, Branch_Service::META_CREATOR_USER_ID, true );
+		$requester         = (int) get_post_meta( $branch_id, self::META_REQUEST_BY, true );
 		$original          = get_post( $this->branches->get_original_id( $branch_id ) );
 		$type              = $original ? get_post_type_object( $original->post_type ) : null;
 		$proposal          = $this->resolution_proposal( $branch_id );
@@ -135,7 +136,7 @@ final class Workflow_Service {
 			$resolutions_valid = $resolutions_valid && '' === $approved_choices;
 		}
 		return $resolutions_valid && 'approved' === get_post_meta( $branch_id, self::META_STATE, true )
-			&& $reviewer > 0 && $creator > 0 && $reviewer !== $creator
+			&& $reviewer > 0 && $creator > 0 && $reviewer !== $creator && $reviewer !== $requester
 			&& $original && $type && ! empty( $type->cap->edit_others_posts )
 			&& user_can( $reviewer, $type->cap->edit_others_posts )
 			&& user_can( $reviewer, 'edit_post', $original->ID )
@@ -165,16 +166,20 @@ final class Workflow_Service {
 	}
 
 	/**
-	 * Only someone with independent editorial authority can approve.
+	 * Only someone with independent editorial authority can approve: neither the
+	 * branch creator nor the person who requested this review.
 	 *
-	 * @param int $branch_id branch id.
+	 * @param int $branch_id Branch post ID.
+	 * @return bool
 	 */
 	public function can_review( int $branch_id ): bool {
 		$original_id = $this->branches->get_original_id( $branch_id );
 		$post        = get_post( $original_id );
 		$type        = $post ? get_post_type_object( $post->post_type ) : null;
 		$creator     = (int) get_post_meta( $branch_id, Branch_Service::META_CREATOR_USER_ID, true );
-		return $post && $type && $creator > 0 && get_current_user_id() > 0 && get_current_user_id() !== $creator
+		$requester   = (int) get_post_meta( $branch_id, self::META_REQUEST_BY, true );
+		return $post && $type && $creator > 0 && get_current_user_id() > 0
+			&& ! in_array( get_current_user_id(), array( $creator, $requester ), true )
 			&& current_user_can( 'edit_post', $branch_id )
 			&& current_user_can( 'edit_post', $original_id )
 			&& ! empty( $type->cap->edit_others_posts )
@@ -482,7 +487,7 @@ final class Workflow_Service {
 		$bar->add_node(
 			array(
 				'id'    => 'wbfp-workflow',
-				'title' => __( 'Branch review & schedule', 'wp-branches-for-post' ),
+				'title' => esc_html__( 'Branch review & schedule', 'wp-branches-for-post' ),
 				'href'  => admin_url( 'tools.php?page=wbfp-workflow&branch_id=' . $post->ID ),
 			)
 		);
