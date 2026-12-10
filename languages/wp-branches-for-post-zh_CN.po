@@ -18,17 +18,17 @@ msgstr ""
 "X-Domain: wp-branches-for-post\n"
 
 #. Plugin Name of the plugin
-#: post-branch.php
+#: post-branch.php:3
 msgid "WP Branches For Post"
 msgstr "WP Branches For Post"
 
 #. Plugin URI of the plugin
-#: post-branch.php
+#: post-branch.php:4
 msgid "https://github.com/hsxk/WP-Branches-For-Post/"
 msgstr "https://github.com/hsxk/WP-Branches-For-Post/"
 
 #. Description of the plugin
-#: post-branch.php
+#: post-branch.php:5
 msgid ""
 "Create safe working branches for published WordPress content and merge them "
 "back without changing the public post while editing."
@@ -37,17 +37,17 @@ msgstr ""
 "后再将更改合并回原始文章。"
 
 #. Author of the plugin
-#: post-branch.php
+#: post-branch.php:9
 msgid "Hao Kexin"
 msgstr "Hao Kexin"
 
 #. Author URI of the plugin
-#: post-branch.php
+#: post-branch.php:10
 msgid "https://time2log.com/about/"
 msgstr "https://time2log.com/about/"
 
-#: includes/class-admin.php:95 build/index.js:9 src/index.js:1029
-#: src/index.js:1231
+#: includes/class-admin.php:95 build/index.js:9 src/index.js:1027
+#: src/index.js:1229
 msgid "Review changes"
 msgstr "检查更改"
 
@@ -71,7 +71,7 @@ msgid "Existing branches"
 msgstr "现有分支"
 
 #: includes/class-admin.php:296 includes/class-admin.php:318
-#: includes/class-admin.php:331 build/index.js:9 src/index.js:1359
+#: includes/class-admin.php:331 build/index.js:9 src/index.js:1357
 msgid "Post Branch"
 msgstr "文章分支"
 
@@ -136,56 +136,68 @@ msgstr "创建分支期间原始文章发生了变化。请重试，以确保分
 msgid "The branch relationship metadata could not be stored."
 msgstr "无法保存分支关系元数据。"
 
-#: includes/class-branch-service.php:326 includes/class-merge-service.php:292
+#: includes/class-branch-service.php:337 includes/class-merge-service.php:292
 msgid "This post is not an active branch."
 msgstr "这篇文章不是活动分支。"
 
-#: includes/class-branch-service.php:332
+#: includes/class-branch-service.php:343
 msgid "The original post is unavailable."
 msgstr "原始文章不可用。"
 
-#: includes/class-branch-service.php:336
+#: includes/class-branch-service.php:347
 msgid "You do not have permission to update this branch."
 msgstr "你没有权限更新这个分支。"
 
-#: includes/class-branch-service.php:341
+#: includes/class-branch-service.php:352
 msgid "This older branch cannot be automatically updated from the original."
 msgstr "无法自动从原始文章更新这个旧版分支。"
 
-#: includes/class-branch-service.php:356
+#: includes/class-branch-service.php:367
 msgid ""
 "The branch could not be snapshotted before updating it from the original."
 msgstr "从原始文章更新分支前，无法为分支创建快照。"
 
-#: includes/class-branch-service.php:376 includes/class-branch-service.php:431
+#: includes/class-branch-service.php:387 includes/class-branch-service.php:442
 msgid ""
 "The branch or original changed while the branch was being updated. Review "
 "the latest changes and try again."
 msgstr "更新分支期间，分支或原始文章发生了变化。请检查最新更改后重试。"
 
-#: includes/class-branch-service.php:387 includes/class-branch-service.php:420
-#: includes/class-branch-service.php:443
+#: includes/class-branch-service.php:398 includes/class-branch-service.php:431
+#: includes/class-branch-service.php:454
 msgid ""
 "Updating the branch failed and its previous state could not be fully "
 "restored automatically."
 msgstr "更新分支失败，并且无法自动完整恢复其先前状态。"
 
-#: includes/class-branch-service.php:398
+#: includes/class-branch-service.php:409
 msgid "The branch could not be updated. Its previous state was restored."
 msgstr "无法更新分支，已恢复到更新前的状态。"
 
-#: includes/class-branch-service.php:455
+#: includes/class-branch-service.php:466
 msgid ""
 "The branch baseline could not be updated. Its previous state was restored."
 msgstr "无法更新分支基准信息。已恢复之前的状态。"
 
-#: includes/class-branch-service.php:542 includes/class-branch-service.php:576
+#: includes/class-branch-service.php:553 includes/class-branch-service.php:587
 msgid "The branch baseline snapshot could not be stored."
 msgstr "无法保存分支基准快照。"
 
 #: includes/class-merge-service.php:82
 msgid "You do not have permission to force this merge."
 msgstr "你没有权限强制执行此次合并。"
+
+#: includes/class-merge-service.php:89
+msgid "Do not combine force merge with field choices."
+msgstr "强制合并不能与字段选择同时使用。"
+
+#: includes/class-merge-service.php:92
+msgid "No resolvable conflict state is available."
+msgstr "当前没有可解决的冲突。"
+
+#: includes/class-merge-service.php:136
+msgid "The selected conflict values changed during review."
+msgstr "审阅期间，所选的冲突值已发生变化。"
 
 #: includes/class-merge-service.php:161
 msgid "The branch or original could not be snapshotted before merging."
@@ -256,11 +268,15 @@ msgstr "这个旧版分支没有三方比较基准。强制合并前请检查原
 msgid "The original post is unavailable, so this branch cannot be merged."
 msgstr "原始文章不可用，因此无法合并此分支。"
 
-#: includes/class-merge-service.php:332
+#: includes/class-merge-service.php:332 includes/class-workflow-service.php:731
 msgid ""
 "The branch and original contain overlapping changes. Review the detected "
 "conflicts before forcing the merge."
 msgstr "分支与原始文章包含重叠更改。强制合并前请检查检测到的冲突。"
+
+#: includes/class-rest-controller.php:229
+msgid "Field choices require a current review and cannot be forced."
+msgstr "字段选择需要基于当前的审阅状态，且不能强制合并。"
 
 #: includes/class-sync-service.php:177
 msgid "A post metadata value could not be synchronized."
@@ -270,24 +286,33 @@ msgstr "无法同步某个文章元数据值。"
 msgid "Post metadata synchronization could not be verified."
 msgstr "无法验证文章元数据同步结果。"
 
-#: includes/class-sync-service.php:273
+#: includes/class-sync-service.php:298
 msgid "Taxonomy synchronization could not be verified."
 msgstr "无法验证分类法同步结果。"
 
-#: includes/class-sync-service.php:549 includes/class-sync-service.php:583
+#: includes/class-sync-service.php:561
+msgid "Conflict choices must cover exactly the current conflicts."
+msgstr "冲突选择必须与当前的冲突完全对应。"
+
+#: includes/class-sync-service.php:567
+msgid "Unsupported conflict choice."
+msgstr "不支持的冲突选择。"
+
+#: includes/class-sync-service.php:574 includes/class-sync-service.php:608
 msgid ""
 "The branch and original contain overlapping changes that require review."
 msgstr "分支与原始文章包含重叠更改，需要检查。"
 
-#: includes/class-sync-service.php:613
+#: includes/class-sync-service.php:638
 msgid "The saved branch snapshot is invalid."
 msgstr "保存的分支快照无效。"
 
-#: includes/class-sync-service.php:658
+#: includes/class-sync-service.php:683
 msgid "The merged post state could not be verified."
 msgstr "无法验证合并后的文章状态。"
 
-#: includes/class-workflow-service.php:158 build/index.js:9 src/index.js:1008
+#: includes/class-workflow-service.php:158
+#: includes/class-workflow-service.php:729 build/index.js:9 src/index.js:1006
 msgid ""
 "This branch needs approval for its current contents before it can be merged."
 msgstr "合并此分支前，必须先批准其当前内容。"
@@ -304,8 +329,7 @@ msgstr "您无权提交此分支的审核申请。"
 msgid "This branch cannot be reviewed until its baseline is valid."
 msgstr "此分支的基准版本无效，暂时无法审核。"
 
-#: includes/class-workflow-service.php:202 build/index.js:7 build/index.js:9
-#: src/index.js:754 src/index.js:967
+#: includes/class-workflow-service.php:202 build/index.js:7 src/index.js:754
 msgid "No mergeable branch changes are currently detected."
 msgstr "当前未检测到可合并的分支更改。"
 
@@ -364,11 +388,11 @@ msgstr "WordPress 无法安排定时合并。"
 msgid "You cannot cancel this scheduled merge."
 msgstr "您无权取消此定时合并。"
 
-#: includes/class-workflow-service.php:463 build/index.js:9 src/index.js:952
+#: includes/class-workflow-service.php:463 build/index.js:9 src/index.js:954
 msgid "Review / schedule"
 msgstr "审核／定时"
 
-#: includes/class-workflow-service.php:485 build/index.js:9 src/index.js:1197
+#: includes/class-workflow-service.php:485 build/index.js:9 src/index.js:1195
 msgid "Branch review & schedule"
 msgstr "分支审核与定时合并"
 
@@ -378,7 +402,7 @@ msgstr "文章分支工作流"
 
 #: includes/class-workflow-service.php:510
 #: includes/class-workflow-service.php:520
-#: includes/class-workflow-service.php:533 build/index.js:9 src/index.js:940
+#: includes/class-workflow-service.php:533 build/index.js:9 src/index.js:942
 msgid "Branch Workflow"
 msgstr "分支工作流"
 
@@ -392,22 +416,22 @@ msgstr "打开可编辑的工作分支，通过其中的工作流链接提交审
 msgid "Review changes in branch editor"
 msgstr "在分支编辑器中检查更改"
 
-#: includes/class-workflow-service.php:539 build/index.js:3 build/index.js:9
-#: src/index.js:285 src/index.js:962
+#: includes/class-workflow-service.php:538 build/index.js:3 build/index.js:9
+#: src/index.js:285 src/index.js:964
 msgid "Review status:"
 msgstr "审核状态："
 
-#: includes/class-workflow-service.php:545
+#: includes/class-workflow-service.php:544
 msgid "Branch creator:"
 msgstr "分支创建者："
 
-#: includes/class-workflow-service.php:548
+#: includes/class-workflow-service.php:547
 msgid "Last reviewed by:"
 msgstr "最近审核人："
 
 # Added 2.3 editorial workflow strings; previously approved entries above are unchanged.
 #. translators: 1: branch changes, 2: original changes, 3: conflicts, 4: auto-mergeable fields.
-#: includes/class-workflow-service.php:553
+#: includes/class-workflow-service.php:552
 #, php-format
 msgid ""
 "%1$d branch changes · %2$d original changes · %3$d conflicts · %4$d auto-"
@@ -415,26 +439,26 @@ msgid ""
 msgstr ""
 "分支更改 %1$d 项 · 原文更改 %2$d 项 · 冲突 %3$d 项 · 可自动合并字段 %4$d 项"
 
-#: includes/class-workflow-service.php:556
+#: includes/class-workflow-service.php:555
 msgid "Proposed conflict resolutions"
 msgstr "提交的冲突解决方案"
 
-#: includes/class-workflow-service.php:558 build/index.js:3 build/index.js:7
+#: includes/class-workflow-service.php:557 build/index.js:3 build/index.js:7
 #: src/index.js:154 src/index.js:715
 msgid "Original now"
 msgstr "原始文章当前值"
 
-#: includes/class-workflow-service.php:558 build/index.js:3 build/index.js:7
+#: includes/class-workflow-service.php:557 build/index.js:3 build/index.js:7
 #: src/index.js:159 src/index.js:723
 msgid "Branch now"
 msgstr "分支当前值"
 
-#: includes/class-workflow-service.php:566 build/index.js:3 build/index.js:9
-#: src/index.js:287 src/index.js:976
+#: includes/class-workflow-service.php:565 build/index.js:3 build/index.js:9
+#: src/index.js:287 src/index.js:974
 msgid "Scheduled (UTC):"
 msgstr "计划合并时间（UTC）："
 
-#: includes/class-workflow-service.php:572
+#: includes/class-workflow-service.php:571
 msgid ""
 "Changes to the original or branch after approval or scheduling invalidate "
 "the stored review. Scheduled merges use WP-Cron and require a working "
@@ -443,16 +467,16 @@ msgstr ""
 "审批或定时安排后，如果原文或分支发生更改，已有审核将失效。定时合并使用 WP-"
 "Cron，需要确保 WordPress 定时任务正常运行。"
 
-#: includes/class-workflow-service.php:574
+#: includes/class-workflow-service.php:573
 msgid ""
 "Choose the conflict values in the branch editor before requesting review."
 msgstr "请先在分支编辑器中选择冲突字段的值，再提交审核。"
 
-#: includes/class-workflow-service.php:576 build/index.js:9 src/index.js:1057
+#: includes/class-workflow-service.php:575 build/index.js:9 src/index.js:1055
 msgid "Request review"
 msgstr "提交审核"
 
-#: includes/class-workflow-service.php:579 build/index.js:9 src/index.js:1016
+#: includes/class-workflow-service.php:578 build/index.js:9 src/index.js:1014
 msgid ""
 "Open Review changes in the editor and inspect Base, Original and Branch "
 "before deciding. Approval applies only to the exact requested snapshot."
@@ -460,60 +484,97 @@ msgstr ""
 "请在编辑器中打开“检查更改”，对比基准、原文和分支后再决定。批准只对提交审核时"
 "的确切内容有效。"
 
-#: includes/class-workflow-service.php:580 build/index.js:9 src/index.js:1105
+#: includes/class-workflow-service.php:579 build/index.js:9 src/index.js:1103
 msgid "Approve current changes"
 msgstr "批准当前更改"
 
-#: includes/class-workflow-service.php:581 build/index.js:9 src/index.js:1121
+#: includes/class-workflow-service.php:580 build/index.js:9 src/index.js:1119
 msgid "Request changes"
 msgstr "要求修改"
 
-#: includes/class-workflow-service.php:583
+#: includes/class-workflow-service.php:582
 msgid "Schedule safe merge"
 msgstr "安排安全合并"
 
-#: includes/class-workflow-service.php:587 build/index.js:9 src/index.js:1131
+#: includes/class-workflow-service.php:586 build/index.js:9 src/index.js:1129
 msgid "Site-local date and time"
 msgstr "网站本地日期和时间"
 
-#: includes/class-workflow-service.php:588 build/index.js:9 src/index.js:1170
+#: includes/class-workflow-service.php:587 build/index.js:9 src/index.js:1168
 msgid "Schedule merge"
 msgstr "安排定时合并"
 
-#: includes/class-workflow-service.php:591 build/index.js:3 build/index.js:9
-#: src/index.js:289 src/index.js:1187
+#: includes/class-workflow-service.php:590 build/index.js:9 src/index.js:1185
 msgid "Cancel scheduled merge"
 msgstr "取消定时合并"
 
-#: includes/class-workflow-service.php:624
+#: includes/class-workflow-service.php:623
 msgid "Pending editorial reviews"
 msgstr "待审核的编辑申请"
 
-#: includes/class-workflow-service.php:635
+#: includes/class-workflow-service.php:634
 msgid "No reviews requiring your approval in the most recent 50 submissions."
 msgstr "最近 50 条审核申请中，没有需要您批准的项目。"
 
-#: includes/class-workflow-service.php:644
+#: includes/class-workflow-service.php:643
 msgid "Site-wide approval policy"
 msgstr "全站审批策略"
 
-#: includes/class-workflow-service.php:647
+#: includes/class-workflow-service.php:646
 msgid "Require independent approval before every branch merge"
 msgstr "每次合并分支前都必须经过独立审批"
 
-#: includes/class-workflow-service.php:665 build/index.js:9 src/index.js:1067
+#: includes/class-workflow-service.php:664 build/index.js:9 src/index.js:1065
 msgid "Review note"
 msgstr "审核备注"
 
+#: includes/class-workflow-service.php:698
+msgid "Approved"
+msgstr "已批准"
+
+#: includes/class-workflow-service.php:703
+msgid "Approval out of date"
+msgstr "批准已过期"
+
+#: includes/class-workflow-service.php:705
+msgid "Pending review"
+msgstr "待审核"
+
+#: includes/class-workflow-service.php:707
+msgid "Changes requested"
+msgstr "已要求修改"
+
+#: includes/class-workflow-service.php:709
+msgid "Not requested"
+msgstr "未提交审核"
+
 #: includes/class-workflow-service.php:725
+msgid ""
+"The scheduled merge did not run because the content changed after it was "
+"scheduled."
+msgstr "由于内容在安排合并后发生了变化，定时合并未执行。"
+
+#: includes/class-workflow-service.php:727
+msgid ""
+"The scheduled merge did not run because the person who scheduled it can no "
+"longer edit this branch."
+msgstr "由于安排合并的用户已无法编辑此分支，定时合并未执行。"
+
+#. translators: %s: internal error code.
+#: includes/class-workflow-service.php:735
+#, php-format
+msgid "The scheduled merge could not be completed (error code: %s)."
+msgstr "定时合并未能完成（错误代码：%s）。"
+
+#: includes/class-workflow-service.php:778
 msgid "Enter a valid site-local date and time."
 msgstr "请输入网站时区下有效的日期和时间。"
 
-#: includes/class-workflow-service.php:729
+#: includes/class-workflow-service.php:782
 msgid "Unknown workflow operation."
 msgstr "未知的工作流操作。"
 
-#: includes/class-workflow-service.php:741
+#: includes/class-workflow-service.php:794
 msgid "You cannot view this workflow."
 msgstr "您无权查看此工作流。"
 
@@ -579,7 +640,7 @@ msgstr "元数据：%s"
 msgid "Taxonomy: %s"
 msgstr "分类法：%s"
 
-#: build/index.js:3 build/index.js:9 src/index.js:62 src/index.js:965
+#: build/index.js:3 build/index.js:9 src/index.js:62 src/index.js:967
 msgid "Ready"
 msgstr "可合并"
 
@@ -622,6 +683,10 @@ msgstr "基准版本"
 #: build/index.js:3 src/index.js:249
 msgid "Save changes before requesting review or scheduling a merge."
 msgstr "提交审核或安排定时合并前，请先保存更改。"
+
+#: build/index.js:3 src/index.js:289
+msgid "Scheduled merge cancelled."
+msgstr "已取消定时合并。"
 
 #: build/index.js:3 src/index.js:320
 msgid ""
@@ -707,7 +772,7 @@ msgstr "其他没有冲突的更改将予以保留。请检查上方各项值。
 msgid "Choose"
 msgstr "请选择"
 
-#: build/index.js:7 build/index.js:9 src/index.js:743 src/index.js:1350
+#: build/index.js:7 build/index.js:9 src/index.js:743 src/index.js:1348
 msgid "Merge selected values"
 msgstr "按所选值合并"
 
@@ -763,73 +828,76 @@ msgstr "打开原始文章"
 #. translators: %d: number of synced patterns referenced by the branch.
 #: build/index.js:9 src/index.js:899
 msgid ""
-"This branch references %d synced pattern(s). Editing a synced pattern is "
+"This branch references %d synced pattern. Editing a synced pattern is global "
+"in WordPress and is not isolated by the branch."
+msgid_plural ""
+"This branch references %d synced patterns. Editing a synced pattern is "
 "global in WordPress and is not isolated by the branch."
-msgstr ""
+msgstr[0] ""
 "此分支引用了 %d 个同步区块样板。编辑同步样板会全局影响 WordPress，并不会被分"
 "支隔离。"
 
-#: build/index.js:9 src/index.js:918
+#: build/index.js:9 src/index.js:920
 msgid "Preview branch"
 msgstr "预览分支"
 
-#: build/index.js:9 src/index.js:928
+#: build/index.js:9 src/index.js:930
 msgid "View original"
 msgstr "查看原始文章"
 
-#: build/index.js:9 src/index.js:951 src/index.js:1282 src/index.js:1334
+#: build/index.js:9 src/index.js:953 src/index.js:1280 src/index.js:1332
 msgid "Cancel"
 msgstr "取消"
 
-#: build/index.js:9 src/index.js:1213
+#: build/index.js:9 src/index.js:1211
 msgid "Updating…"
 msgstr "正在更新…"
 
-#: build/index.js:9 src/index.js:1214
+#: build/index.js:9 src/index.js:1212
 msgid "Update branch from original"
 msgstr "从原始文章更新分支"
 
-#: build/index.js:9 src/index.js:1230
+#: build/index.js:9 src/index.js:1228
 msgid "Hide merge review"
 msgstr "隐藏合并检查"
 
-#: build/index.js:9 src/index.js:1242
+#: build/index.js:9 src/index.js:1240
 msgid "Discard branch"
 msgstr "放弃分支"
 
-#: build/index.js:9 src/index.js:1256
+#: build/index.js:9 src/index.js:1254
 msgid "Force merge conflicts?"
 msgstr "强制合并冲突吗？"
 
-#: build/index.js:9 src/index.js:1257
+#: build/index.js:9 src/index.js:1255
 msgid "Discard this branch?"
 msgstr "放弃这个分支吗？"
 
-#: build/index.js:9 src/index.js:1264
+#: build/index.js:9 src/index.js:1262
 msgid ""
 "Force merge will prefer branch values for the listed conflicts. Non-"
 "conflicting newer work on the original is still preserved."
 msgstr ""
 "强制合并会对列出的冲突优先采用分支值；原始文章中不冲突的较新更改仍会保留。"
 
-#: build/index.js:9 src/index.js:1268
+#: build/index.js:9 src/index.js:1266
 msgid ""
 "The branch will be moved to Trash. The public original will not be changed."
 msgstr "分支将被移到回收站，公开的原始文章不会发生变化。"
 
-#: build/index.js:9 src/index.js:1300
+#: build/index.js:9 src/index.js:1298
 msgid "Force merge"
 msgstr "强制合并"
 
-#: build/index.js:9 src/index.js:1301
+#: build/index.js:9 src/index.js:1299
 msgid "Move to Trash"
 msgstr "移到回收站"
 
-#: build/index.js:9 src/index.js:1311
+#: build/index.js:9 src/index.js:1309
 msgid "Confirm selected conflict values"
 msgstr "确认所选冲突字段值"
 
-#: build/index.js:9 src/index.js:1320
+#: build/index.js:9 src/index.js:1318
 msgid ""
 "The selected values will replace those conflicts. Other independent edits "
 "remain preserved."

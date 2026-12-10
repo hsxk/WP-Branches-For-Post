@@ -226,7 +226,7 @@ final class REST_Controller {
 		$has_choices  = $request->has_param( 'conflict_resolutions' );
 		$resolutions  = $has_choices ? $request->get_param( 'conflict_resolutions' ) : array();
 		if ( $has_choices && ( ! is_array( $resolutions ) || empty( $resolutions ) || '' === $review_token || (bool) $request->get_param( 'force' ) ) ) {
-			return new \WP_Error( 'wbfp_invalid_resolutions', 'Field choices require a current review and cannot be forced.', array( 'status' => 400 ) );
+			return new \WP_Error( 'wbfp_invalid_resolutions', __( 'Field choices require a current review and cannot be forced.', 'wp-branches-for-post' ), array( 'status' => 400 ) );
 		}
 		if ( '' !== $review_token ) {
 			$current_token = $this->review_token( $branch_id );

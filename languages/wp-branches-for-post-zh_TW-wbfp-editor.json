@@ -214,6 +214,9 @@
       "Scheduled (UTC):": [
         "排程合併時間（UTC）："
       ],
+      "Scheduled merge cancelled.": [
+        "已取消排程合併。"
+      ],
       "Site-local date and time": [
         "網站本地日期與時間"
       ],
@@ -250,7 +253,7 @@
       "This branch predates three-way snapshots, so detailed change comparison is unavailable. Force merge only after manually reviewing the original.": [
         "此分支建立於三方快照功能之前，因此無法提供詳細變更比較。請手動檢查原始文章後再強制合併。"
       ],
-      "This branch references %d synced pattern(s). Editing a synced pattern is global in WordPress and is not isolated by the branch.": [
+      "This branch references %d synced pattern. Editing a synced pattern is global in WordPress and is not isolated by the branch.": [
         "此分支引用了 %d 個同步區塊版面配置。編輯同步版面配置會全域影響 WordPress，並不會被分支隔離。"
       ],
       "This draft is isolated from the public original.": [

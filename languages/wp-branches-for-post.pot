@@ -2,47 +2,47 @@
 # This file is distributed under the GPL-3.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Branches For Post 2.3.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-branches-for-post\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: \n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: \n"
+"Project-Id-Version: WP Branches For Post 2.3.4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-branches-for-post\n"
 "X-Domain: wp-branches-for-post\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: post-branch.php
+#: post-branch.php:3
 msgid "WP Branches For Post"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: post-branch.php
+#: post-branch.php:4
 msgid "https://github.com/hsxk/WP-Branches-For-Post/"
 msgstr ""
 
 #. Description of the plugin
-#: post-branch.php
+#: post-branch.php:5
 msgid "Create safe working branches for published WordPress content and merge them back without changing the public post while editing."
 msgstr ""
 
 #. Author of the plugin
-#: post-branch.php
+#: post-branch.php:9
 msgid "Hao Kexin"
 msgstr ""
 
 #. Author URI of the plugin
-#: post-branch.php
+#: post-branch.php:10
 msgid "https://time2log.com/about/"
 msgstr ""
 
 #: includes/class-admin.php:95
 #: build/index.js:9
-#: src/index.js:1029
-#: src/index.js:1231
+#: src/index.js:1027
+#: src/index.js:1229
 msgid "Review changes"
 msgstr ""
 
@@ -73,7 +73,7 @@ msgstr ""
 #: includes/class-admin.php:318
 #: includes/class-admin.php:331
 #: build/index.js:9
-#: src/index.js:1359
+#: src/index.js:1357
 msgid "Post Branch"
 msgstr ""
 
@@ -130,53 +130,65 @@ msgstr ""
 msgid "The branch relationship metadata could not be stored."
 msgstr ""
 
-#: includes/class-branch-service.php:326
+#: includes/class-branch-service.php:337
 #: includes/class-merge-service.php:292
 msgid "This post is not an active branch."
 msgstr ""
 
-#: includes/class-branch-service.php:332
+#: includes/class-branch-service.php:343
 msgid "The original post is unavailable."
 msgstr ""
 
-#: includes/class-branch-service.php:336
+#: includes/class-branch-service.php:347
 msgid "You do not have permission to update this branch."
 msgstr ""
 
-#: includes/class-branch-service.php:341
+#: includes/class-branch-service.php:352
 msgid "This older branch cannot be automatically updated from the original."
 msgstr ""
 
-#: includes/class-branch-service.php:356
+#: includes/class-branch-service.php:367
 msgid "The branch could not be snapshotted before updating it from the original."
 msgstr ""
 
-#: includes/class-branch-service.php:376
-#: includes/class-branch-service.php:431
+#: includes/class-branch-service.php:387
+#: includes/class-branch-service.php:442
 msgid "The branch or original changed while the branch was being updated. Review the latest changes and try again."
 msgstr ""
 
-#: includes/class-branch-service.php:387
-#: includes/class-branch-service.php:420
-#: includes/class-branch-service.php:443
+#: includes/class-branch-service.php:398
+#: includes/class-branch-service.php:431
+#: includes/class-branch-service.php:454
 msgid "Updating the branch failed and its previous state could not be fully restored automatically."
 msgstr ""
 
-#: includes/class-branch-service.php:398
+#: includes/class-branch-service.php:409
 msgid "The branch could not be updated. Its previous state was restored."
 msgstr ""
 
-#: includes/class-branch-service.php:455
+#: includes/class-branch-service.php:466
 msgid "The branch baseline could not be updated. Its previous state was restored."
 msgstr ""
 
-#: includes/class-branch-service.php:542
-#: includes/class-branch-service.php:576
+#: includes/class-branch-service.php:553
+#: includes/class-branch-service.php:587
 msgid "The branch baseline snapshot could not be stored."
 msgstr ""
 
 #: includes/class-merge-service.php:82
 msgid "You do not have permission to force this merge."
+msgstr ""
+
+#: includes/class-merge-service.php:89
+msgid "Do not combine force merge with field choices."
+msgstr ""
+
+#: includes/class-merge-service.php:92
+msgid "No resolvable conflict state is available."
+msgstr ""
+
+#: includes/class-merge-service.php:136
+msgid "The selected conflict values changed during review."
 msgstr ""
 
 #: includes/class-merge-service.php:161
@@ -241,7 +253,12 @@ msgid "The original post is unavailable, so this branch cannot be merged."
 msgstr ""
 
 #: includes/class-merge-service.php:332
+#: includes/class-workflow-service.php:731
 msgid "The branch and original contain overlapping changes. Review the detected conflicts before forcing the merge."
+msgstr ""
+
+#: includes/class-rest-controller.php:229
+msgid "Field choices require a current review and cannot be forced."
 msgstr ""
 
 #: includes/class-sync-service.php:177
@@ -252,26 +269,35 @@ msgstr ""
 msgid "Post metadata synchronization could not be verified."
 msgstr ""
 
-#: includes/class-sync-service.php:273
+#: includes/class-sync-service.php:298
 msgid "Taxonomy synchronization could not be verified."
 msgstr ""
 
-#: includes/class-sync-service.php:549
-#: includes/class-sync-service.php:583
+#: includes/class-sync-service.php:561
+msgid "Conflict choices must cover exactly the current conflicts."
+msgstr ""
+
+#: includes/class-sync-service.php:567
+msgid "Unsupported conflict choice."
+msgstr ""
+
+#: includes/class-sync-service.php:574
+#: includes/class-sync-service.php:608
 msgid "The branch and original contain overlapping changes that require review."
 msgstr ""
 
-#: includes/class-sync-service.php:613
+#: includes/class-sync-service.php:638
 msgid "The saved branch snapshot is invalid."
 msgstr ""
 
-#: includes/class-sync-service.php:658
+#: includes/class-sync-service.php:683
 msgid "The merged post state could not be verified."
 msgstr ""
 
 #: includes/class-workflow-service.php:158
+#: includes/class-workflow-service.php:729
 #: build/index.js:9
-#: src/index.js:1008
+#: src/index.js:1006
 msgid "This branch needs approval for its current contents before it can be merged."
 msgstr ""
 
@@ -289,9 +315,7 @@ msgstr ""
 
 #: includes/class-workflow-service.php:202
 #: build/index.js:7
-#: build/index.js:9
 #: src/index.js:754
-#: src/index.js:967
 msgid "No mergeable branch changes are currently detected."
 msgstr ""
 
@@ -349,13 +373,13 @@ msgstr ""
 
 #: includes/class-workflow-service.php:463
 #: build/index.js:9
-#: src/index.js:952
+#: src/index.js:954
 msgid "Review / schedule"
 msgstr ""
 
 #: includes/class-workflow-service.php:485
 #: build/index.js:9
-#: src/index.js:1197
+#: src/index.js:1195
 msgid "Branch review & schedule"
 msgstr ""
 
@@ -367,7 +391,7 @@ msgstr ""
 #: includes/class-workflow-service.php:520
 #: includes/class-workflow-service.php:533
 #: build/index.js:9
-#: src/index.js:940
+#: src/index.js:942
 msgid "Branch Workflow"
 msgstr ""
 
@@ -379,33 +403,33 @@ msgstr ""
 msgid "Review changes in branch editor"
 msgstr ""
 
-#: includes/class-workflow-service.php:539
+#: includes/class-workflow-service.php:538
 #: build/index.js:3
 #: build/index.js:9
 #: src/index.js:285
-#: src/index.js:962
+#: src/index.js:964
 msgid "Review status:"
 msgstr ""
 
-#: includes/class-workflow-service.php:545
+#: includes/class-workflow-service.php:544
 msgid "Branch creator:"
 msgstr ""
 
-#: includes/class-workflow-service.php:548
+#: includes/class-workflow-service.php:547
 msgid "Last reviewed by:"
 msgstr ""
 
 #. translators: 1: branch changes, 2: original changes, 3: conflicts, 4: auto-mergeable fields.
-#: includes/class-workflow-service.php:553
+#: includes/class-workflow-service.php:552
 #, php-format
 msgid "%1$d branch changes · %2$d original changes · %3$d conflicts · %4$d auto-mergeable fields"
 msgstr ""
 
-#: includes/class-workflow-service.php:556
+#: includes/class-workflow-service.php:555
 msgid "Proposed conflict resolutions"
 msgstr ""
 
-#: includes/class-workflow-service.php:558
+#: includes/class-workflow-service.php:557
 #: build/index.js:3
 #: build/index.js:7
 #: src/index.js:154
@@ -413,7 +437,7 @@ msgstr ""
 msgid "Original now"
 msgstr ""
 
-#: includes/class-workflow-service.php:558
+#: includes/class-workflow-service.php:557
 #: build/index.js:3
 #: build/index.js:7
 #: src/index.js:159
@@ -421,101 +445,133 @@ msgstr ""
 msgid "Branch now"
 msgstr ""
 
-#: includes/class-workflow-service.php:566
+#: includes/class-workflow-service.php:565
 #: build/index.js:3
 #: build/index.js:9
 #: src/index.js:287
-#: src/index.js:976
+#: src/index.js:974
 msgid "Scheduled (UTC):"
 msgstr ""
 
-#: includes/class-workflow-service.php:572
+#: includes/class-workflow-service.php:571
 msgid "Changes to the original or branch after approval or scheduling invalidate the stored review. Scheduled merges use WP-Cron and require a working WordPress cron runner."
 msgstr ""
 
-#: includes/class-workflow-service.php:574
+#: includes/class-workflow-service.php:573
 msgid "Choose the conflict values in the branch editor before requesting review."
 msgstr ""
 
-#: includes/class-workflow-service.php:576
+#: includes/class-workflow-service.php:575
 #: build/index.js:9
-#: src/index.js:1057
+#: src/index.js:1055
 msgid "Request review"
+msgstr ""
+
+#: includes/class-workflow-service.php:578
+#: build/index.js:9
+#: src/index.js:1014
+msgid "Open Review changes in the editor and inspect Base, Original and Branch before deciding. Approval applies only to the exact requested snapshot."
 msgstr ""
 
 #: includes/class-workflow-service.php:579
 #: build/index.js:9
-#: src/index.js:1016
-msgid "Open Review changes in the editor and inspect Base, Original and Branch before deciding. Approval applies only to the exact requested snapshot."
+#: src/index.js:1103
+msgid "Approve current changes"
 msgstr ""
 
 #: includes/class-workflow-service.php:580
 #: build/index.js:9
-#: src/index.js:1105
-msgid "Approve current changes"
-msgstr ""
-
-#: includes/class-workflow-service.php:581
-#: build/index.js:9
-#: src/index.js:1121
+#: src/index.js:1119
 msgid "Request changes"
 msgstr ""
 
-#: includes/class-workflow-service.php:583
+#: includes/class-workflow-service.php:582
 msgid "Schedule safe merge"
+msgstr ""
+
+#: includes/class-workflow-service.php:586
+#: build/index.js:9
+#: src/index.js:1129
+msgid "Site-local date and time"
 msgstr ""
 
 #: includes/class-workflow-service.php:587
 #: build/index.js:9
-#: src/index.js:1131
-msgid "Site-local date and time"
-msgstr ""
-
-#: includes/class-workflow-service.php:588
-#: build/index.js:9
-#: src/index.js:1170
+#: src/index.js:1168
 msgid "Schedule merge"
 msgstr ""
 
-#: includes/class-workflow-service.php:591
-#: build/index.js:3
+#: includes/class-workflow-service.php:590
 #: build/index.js:9
-#: src/index.js:289
-#: src/index.js:1187
+#: src/index.js:1185
 msgid "Cancel scheduled merge"
 msgstr ""
 
-#: includes/class-workflow-service.php:624
+#: includes/class-workflow-service.php:623
 msgid "Pending editorial reviews"
 msgstr ""
 
-#: includes/class-workflow-service.php:635
+#: includes/class-workflow-service.php:634
 msgid "No reviews requiring your approval in the most recent 50 submissions."
 msgstr ""
 
-#: includes/class-workflow-service.php:644
+#: includes/class-workflow-service.php:643
 msgid "Site-wide approval policy"
 msgstr ""
 
-#: includes/class-workflow-service.php:647
+#: includes/class-workflow-service.php:646
 msgid "Require independent approval before every branch merge"
 msgstr ""
 
-#: includes/class-workflow-service.php:665
+#: includes/class-workflow-service.php:664
 #: build/index.js:9
-#: src/index.js:1067
+#: src/index.js:1065
 msgid "Review note"
 msgstr ""
 
+#: includes/class-workflow-service.php:698
+msgid "Approved"
+msgstr ""
+
+#: includes/class-workflow-service.php:703
+msgid "Approval out of date"
+msgstr ""
+
+#: includes/class-workflow-service.php:705
+msgid "Pending review"
+msgstr ""
+
+#: includes/class-workflow-service.php:707
+msgid "Changes requested"
+msgstr ""
+
+#: includes/class-workflow-service.php:709
+msgid "Not requested"
+msgstr ""
+
 #: includes/class-workflow-service.php:725
+msgid "The scheduled merge did not run because the content changed after it was scheduled."
+msgstr ""
+
+#: includes/class-workflow-service.php:727
+msgid "The scheduled merge did not run because the person who scheduled it can no longer edit this branch."
+msgstr ""
+
+#. translators: %s: internal error code.
+#: includes/class-workflow-service.php:735
+#, php-format
+msgid "The scheduled merge could not be completed (error code: %s)."
+msgstr ""
+
+#: includes/class-workflow-service.php:778
 msgid "Enter a valid site-local date and time."
 msgstr ""
 
-#: includes/class-workflow-service.php:729
+#: includes/class-workflow-service.php:782
 msgid "Unknown workflow operation."
 msgstr ""
 
-#: includes/class-workflow-service.php:741
+#: includes/class-workflow-service.php:794
 msgid "You cannot view this workflow."
 msgstr ""
 
@@ -601,7 +657,7 @@ msgstr ""
 #: build/index.js:3
 #: build/index.js:9
 #: src/index.js:62
-#: src/index.js:965
+#: src/index.js:967
 msgid "Ready"
 msgstr ""
 
@@ -655,6 +711,11 @@ msgstr ""
 #: build/index.js:3
 #: src/index.js:249
 msgid "Save changes before requesting review or scheduling a merge."
+msgstr ""
+
+#: build/index.js:3
+#: src/index.js:289
+msgid "Scheduled merge cancelled."
 msgstr ""
 
 #: build/index.js:3
@@ -750,7 +811,7 @@ msgstr ""
 #: build/index.js:7
 #: build/index.js:9
 #: src/index.js:743
-#: src/index.js:1350
+#: src/index.js:1348
 msgid "Merge selected values"
 msgstr ""
 
@@ -804,82 +865,84 @@ msgstr ""
 #: build/index.js:9
 #: src/index.js:899
 #, js-format
-msgid "This branch references %d synced pattern(s). Editing a synced pattern is global in WordPress and is not isolated by the branch."
-msgstr ""
+msgid "This branch references %d synced pattern. Editing a synced pattern is global in WordPress and is not isolated by the branch."
+msgid_plural "This branch references %d synced patterns. Editing a synced pattern is global in WordPress and is not isolated by the branch."
+msgstr[0] ""
+msgstr[1] ""
 
 #: build/index.js:9
-#: src/index.js:918
+#: src/index.js:920
 msgid "Preview branch"
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:928
+#: src/index.js:930
 msgid "View original"
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:951
-#: src/index.js:1282
-#: src/index.js:1334
+#: src/index.js:953
+#: src/index.js:1280
+#: src/index.js:1332
 msgid "Cancel"
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:1213
+#: src/index.js:1211
 msgid "Updating…"
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:1214
+#: src/index.js:1212
 msgid "Update branch from original"
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:1230
+#: src/index.js:1228
 msgid "Hide merge review"
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:1242
+#: src/index.js:1240
 msgid "Discard branch"
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:1256
+#: src/index.js:1254
 msgid "Force merge conflicts?"
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:1257
+#: src/index.js:1255
 msgid "Discard this branch?"
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:1264
+#: src/index.js:1262
 msgid "Force merge will prefer branch values for the listed conflicts. Non-conflicting newer work on the original is still preserved."
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:1268
+#: src/index.js:1266
 msgid "The branch will be moved to Trash. The public original will not be changed."
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:1300
+#: src/index.js:1298
 msgid "Force merge"
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:1301
+#: src/index.js:1299
 msgid "Move to Trash"
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:1311
+#: src/index.js:1309
 msgid "Confirm selected conflict values"
 msgstr ""
 
 #: build/index.js:9
-#: src/index.js:1320
+#: src/index.js:1318
 msgid "The selected values will replace those conflicts. Other independent edits remain preserved."
 msgstr ""

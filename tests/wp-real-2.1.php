@@ -1499,6 +1499,8 @@ try {
 	$workflow_rest_request->set_param( 'id', $scheduled_branch );
 	$workflow_status = $workflow->rest_status( $workflow_rest_request )->get_data();
 	wbfp_check( 'pending' === $workflow_status['state'] && $workflow_status['requires_approval'] && ! $workflow_status['is_approved'], 'Workflow REST status exposes pending approval safely' );
+	wbfp_check( 'Pending review' === $workflow_status['state_label'], 'Workflow REST status exposes a readable review status' );
+	wbfp_check( '' === $workflow_status['schedule_error_message'], 'Workflow REST status has no schedule error message without an error' );
 	wbfp_check( wp_timezone_string() === $workflow_status['site_timezone'], 'Workflow REST status includes authoritative site timezone for editor scheduling' );
 	wbfp_check( ! isset( $workflow_status['review_token'] ) && ! isset( $workflow_status['schedule_state_token'] ), 'Workflow REST status does not expose internal fingerprints' );
 	wp_set_current_user( (int) $reviewer_id );
@@ -1521,6 +1523,10 @@ try {
 	$workflow->execute_schedule( $scheduled_branch, (string) get_post_meta( $scheduled_branch, \WP_Branches_For_Post\Workflow_Service::META_SCHEDULE_EVENT_ID, true ) );
 	wbfp_check( 'draft' === get_post_status( $scheduled_branch ) && 'wbfp_schedule_stale' === get_post_meta( $scheduled_branch, \WP_Branches_For_Post\Workflow_Service::META_SCHEDULE_ERROR, true ), 'Stale cron refuses to merge and records its failure' );
 	wbfp_check( 'Original content' === get_post( $scheduled_original )->post_content, 'Failed schedule preserves public content' );
+	$failed_request = new WP_REST_Request( 'GET', '/wbfp/v1/branches/' . $scheduled_branch . '/workflow' );
+	$failed_request->set_param( 'id', $scheduled_branch );
+	$failed_status = $workflow->rest_status( $failed_request )->get_data();
+	wbfp_check( 'wbfp_schedule_stale' === $failed_status['schedule_error'] && str_contains( $failed_status['schedule_error_message'], 'content changed' ), 'A failed schedule is explained in words, with the code kept for integrations' );
 
 	$fresh_original = wbfp_make_post();
 	$fresh_branch   = $branches->create( $fresh_original );

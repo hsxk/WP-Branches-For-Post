@@ -734,7 +734,7 @@ async function openOriginal( page ) {
 		check( true, 'The branch workflow management page opens from the editor' );
 
 		await page.getByRole( 'button', { name: 'Request review', exact: true } ).click();
-		await page.locator( 'p' ).filter( { hasText: 'Review status: pending' } ).first().waitFor( { state: 'visible', timeout: 12000 } );
+		await page.locator( 'p' ).filter( { hasText: 'Review status: Pending review' } ).first().waitFor( { state: 'visible', timeout: 12000 } );
 		check( true, 'Requesting editorial review persists its pending status' );
 		check(
 			! ( await visible( page.getByRole( 'button', { name: 'Approve current changes', exact: true } ) ) ),
