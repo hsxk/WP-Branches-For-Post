@@ -553,6 +553,9 @@ final class REST_Controller {
 	/**
 	 * Return a safe featured-image label and optional thumbnail URL.
 	 *
+	 * The title and thumbnail are only revealed when the current user may read the
+	 * attachment, because the meta value can point at any attachment ID.
+	 *
 	 * @param mixed $value Snapshot meta value.
 	 * @return array{label:string,url:string}
 	 */
@@ -567,8 +570,9 @@ final class REST_Controller {
 		}
 
 		$attachment = get_post( $id );
-		$title      = $attachment ? trim( wp_strip_all_tags( get_the_title( $attachment ) ) ) : '';
-		$url        = wp_get_attachment_image_url( $id, 'thumbnail' );
+		$readable   = $attachment && current_user_can( 'read_post', $id );
+		$title      = $readable ? trim( wp_strip_all_tags( get_the_title( $attachment ) ) ) : '';
+		$url        = $readable ? wp_get_attachment_image_url( $id, 'thumbnail' ) : false;
 
 		return array(
 			'label' => '' !== $title ? sprintf( '%1$s (#%2$d)', $title, $id ) : '#' . $id,
