@@ -535,8 +535,7 @@ final class Workflow_Service {
 		echo '<div class="card" style="max-width:760px">';
 		echo '<p><a href="' . esc_url( $edit_url ) . '">' . esc_html__( 'Review changes in branch editor', 'wp-branches-for-post' ) . '</a></p>';
 		echo '<p>' . esc_html( get_the_title( $branch_id ) ) . ' → ' . esc_html( get_the_title( $original_id ) ) . '</p>';
-		$display_state = $this->is_approved( $branch_id ) ? 'approved' : ( 'approved' === $state ? 'stale approval' : ( '' !== $state ? $state : 'not requested' ) );
-		echo '<p><strong>' . esc_html__( 'Review status:', 'wp-branches-for-post' ) . '</strong> ' . esc_html( $display_state ) . '</p>';
+		echo '<p><strong>' . esc_html__( 'Review status:', 'wp-branches-for-post' ) . '</strong> ' . esc_html( $this->review_state_label( $branch_id ) ) . '</p>';
 		$creator_id  = (int) get_post_meta( $branch_id, Branch_Service::META_CREATOR_USER_ID, true );
 		$reviewer_id = (int) get_post_meta( $branch_id, self::META_REVIEW_BY, true );
 		$creator     = $creator_id ? get_userdata( $creator_id ) : false;
@@ -567,7 +566,7 @@ final class Workflow_Service {
 		}
 		$last_error = (string) get_post_meta( $branch_id, self::META_SCHEDULE_ERROR, true );
 		if ( $last_error ) {
-			echo '<div class="notice notice-warning"><p>' . esc_html( $last_error ) . '</p></div>';
+			echo '<div class="notice notice-warning"><p>' . esc_html( $this->schedule_error_message( $last_error ) ) . '</p></div>';
 		}
 		echo '<p>' . esc_html__( 'Changes to the original or branch after approval or scheduling invalidate the stored review. Scheduled merges use WP-Cron and require a working WordPress cron runner.', 'wp-branches-for-post' ) . '</p>';
 		if ( Branch_Service::CONFLICT_CONFLICT === ( $analysis['state'] ?? '' ) ) {
@@ -686,6 +685,60 @@ final class Workflow_Service {
 	}
 
 	/**
+	 * Translated, human-readable review status of a branch.
+	 *
+	 * An approval that no longer matches the current content is reported as out
+	 * of date rather than approved.
+	 *
+	 * @param int $branch_id Branch post ID.
+	 * @return string
+	 */
+	private function review_state_label( int $branch_id ): string {
+		if ( $this->is_approved( $branch_id ) ) {
+			return __( 'Approved', 'wp-branches-for-post' );
+		}
+
+		switch ( (string) get_post_meta( $branch_id, self::META_STATE, true ) ) {
+			case 'approved':
+				return __( 'Approval out of date', 'wp-branches-for-post' );
+			case 'pending':
+				return __( 'Pending review', 'wp-branches-for-post' );
+			case 'rejected':
+				return __( 'Changes requested', 'wp-branches-for-post' );
+			default:
+				return __( 'Not requested', 'wp-branches-for-post' );
+		}
+	}
+
+	/**
+	 * Translate the error code stored by a failed scheduled merge.
+	 *
+	 * The code is stored instead of the message so that each reader sees it in
+	 * their own language.
+	 *
+	 * @param string $code Stored WP_Error code.
+	 * @return string
+	 */
+	private function schedule_error_message( string $code ): string {
+		switch ( $code ) {
+			case 'wbfp_schedule_stale':
+				return __( 'The scheduled merge did not run because the content changed after it was scheduled.', 'wp-branches-for-post' );
+			case 'wbfp_schedule_permission_changed':
+				return __( 'The scheduled merge did not run because the person who scheduled it can no longer edit this branch.', 'wp-branches-for-post' );
+			case 'wbfp_approval_required':
+				return __( 'This branch needs approval for its current contents before it can be merged.', 'wp-branches-for-post' );
+			case 'wbfp_merge_conflict':
+				return __( 'The branch and original contain overlapping changes. Review the detected conflicts before forcing the merge.', 'wp-branches-for-post' );
+			default:
+				return sprintf(
+					/* translators: %s: internal error code. */
+					__( 'The scheduled merge could not be completed (error code: %s).', 'wp-branches-for-post' ),
+					$code
+				);
+		}
+	}
+
+	/**
 	 * Show escaped, per-user workflow errors in context and clear the notice.
 	 *
 	 * @return void
@@ -740,19 +793,22 @@ final class Workflow_Service {
 		if ( ! $this->can_edit( $branch_id ) ) {
 			return new \WP_Error( 'wbfp_review_denied', __( 'You cannot view this workflow.', 'wp-branches-for-post' ), array( 'status' => 403 ) );
 		}
+		$schedule_error = (string) get_post_meta( $branch_id, self::META_SCHEDULE_ERROR, true );
 		return rest_ensure_response(
 			array(
-				'requires_approval'    => self::requires_approval( $branch_id, $this->branches->get_original_id( $branch_id ) ),
-				'state'                => (string) get_post_meta( $branch_id, self::META_STATE, true ),
-				'is_approved'          => $this->is_approved( $branch_id ),
-				'proposed_resolutions' => $this->resolution_proposal( $branch_id ),
-				'can_review'           => $this->can_review( $branch_id ),
-				'requested_at_gmt'     => (string) get_post_meta( $branch_id, self::META_REQUESTED_AT, true ),
-				'reviewed_at_gmt'      => (string) get_post_meta( $branch_id, self::META_REVIEWED_AT, true ),
-				'scheduled_at_gmt'     => (string) get_post_meta( $branch_id, self::META_SCHEDULE_AT, true ),
-				'site_timezone'        => wp_timezone_string(),
-				'schedule_error'       => (string) get_post_meta( $branch_id, self::META_SCHEDULE_ERROR, true ),
-				'edit_url'             => admin_url( 'tools.php?page=wbfp-workflow&branch_id=' . $branch_id ),
+				'requires_approval'      => self::requires_approval( $branch_id, $this->branches->get_original_id( $branch_id ) ),
+				'state'                  => (string) get_post_meta( $branch_id, self::META_STATE, true ),
+				'state_label'            => $this->review_state_label( $branch_id ),
+				'is_approved'            => $this->is_approved( $branch_id ),
+				'proposed_resolutions'   => $this->resolution_proposal( $branch_id ),
+				'can_review'             => $this->can_review( $branch_id ),
+				'requested_at_gmt'       => (string) get_post_meta( $branch_id, self::META_REQUESTED_AT, true ),
+				'reviewed_at_gmt'        => (string) get_post_meta( $branch_id, self::META_REVIEWED_AT, true ),
+				'scheduled_at_gmt'       => (string) get_post_meta( $branch_id, self::META_SCHEDULE_AT, true ),
+				'site_timezone'          => wp_timezone_string(),
+				'schedule_error'         => $schedule_error,
+				'schedule_error_message' => '' !== $schedule_error ? $this->schedule_error_message( $schedule_error ) : '',
+				'edit_url'               => admin_url( 'tools.php?page=wbfp-workflow&branch_id=' . $branch_id ),
 			)
 		);
 	}
