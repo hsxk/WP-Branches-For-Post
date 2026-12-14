@@ -136,7 +136,7 @@ msgstr "建立分支期間原始文章發生了變更。請重試，以確保分
 msgid "The branch relationship metadata could not be stored."
 msgstr "無法儲存分支關聯中繼資料。"
 
-#: includes/class-branch-service.php:337 includes/class-merge-service.php:292
+#: includes/class-branch-service.php:337 includes/class-merge-service.php:298
 msgid "This post is not an active branch."
 msgstr "這篇文章不是作用中的分支。"
 
@@ -179,96 +179,96 @@ msgid ""
 "The branch baseline could not be updated. Its previous state was restored."
 msgstr "無法更新分支基準資訊。已還原先前狀態。"
 
-#: includes/class-branch-service.php:553 includes/class-branch-service.php:587
+#: includes/class-branch-service.php:553 includes/class-branch-service.php:589
 msgid "The branch baseline snapshot could not be stored."
 msgstr "無法儲存分支基準快照。"
 
-#: includes/class-merge-service.php:82
+#: includes/class-merge-service.php:86
 msgid "You do not have permission to force this merge."
 msgstr "你沒有權限強制執行此次合併。"
 
-#: includes/class-merge-service.php:89
+#: includes/class-merge-service.php:93
 msgid "Do not combine force merge with field choices."
 msgstr "強制合併不能與欄位選擇同時使用。"
 
-#: includes/class-merge-service.php:92
+#: includes/class-merge-service.php:96
 msgid "No resolvable conflict state is available."
 msgstr "目前沒有可解決的衝突。"
 
-#: includes/class-merge-service.php:136
+#: includes/class-merge-service.php:141
 msgid "The selected conflict values changed during review."
 msgstr "檢查期間，所選的衝突值已發生變更。"
 
-#: includes/class-merge-service.php:161
+#: includes/class-merge-service.php:167
 msgid "The branch or original could not be snapshotted before merging."
 msgstr "合併前無法為分支或原始文章建立快照。"
 
-#: includes/class-merge-service.php:185 includes/class-rest-controller.php:236
+#: includes/class-merge-service.php:191 includes/class-rest-controller.php:236
 msgid "The review state changed. Review the latest changes before merging."
 msgstr "檢查狀態已發生變更。合併前請重新檢查最新變更。"
 
-#: includes/class-merge-service.php:200
+#: includes/class-merge-service.php:206
 msgid ""
 "The merge failed and the original could not be fully restored automatically."
 msgstr "合併失敗，且無法自動完整還原原始文章。"
 
-#: includes/class-merge-service.php:210
+#: includes/class-merge-service.php:216
 msgid ""
 "The merge could not be completed. The original post was restored to its pre-"
 "merge state."
 msgstr "無法完成合併，原始文章已還原到合併前的狀態。"
 
-#: includes/class-merge-service.php:225
+#: includes/class-merge-service.php:231
 msgid ""
 "The merge was applied, the branch could not be moved to Trash, and the "
 "original could not be fully restored automatically."
 msgstr "合併已套用，但無法將分支移至回收桶，且無法自動完整還原原始文章。"
 
-#: includes/class-merge-service.php:235
+#: includes/class-merge-service.php:241
 msgid ""
 "The branch could not be moved to Trash, so the original post was restored "
 "and the branch remains active."
 msgstr "無法將分支移至回收桶，因此已還原原始文章，分支仍保持有效。"
 
-#: includes/class-merge-service.php:264
+#: includes/class-merge-service.php:270
 msgid "This post is not a branch."
 msgstr "這篇文章不是分支。"
 
-#: includes/class-merge-service.php:268
+#: includes/class-merge-service.php:274
 msgid "You do not have permission to discard this branch."
 msgstr "你沒有權限捨棄這個分支。"
 
-#: includes/class-merge-service.php:273
+#: includes/class-merge-service.php:279
 msgid "The branch could not be moved to Trash."
 msgstr "無法將該分支移至回收桶。"
 
-#: includes/class-merge-service.php:297
+#: includes/class-merge-service.php:303
 msgid "The branch relationship changed before the merge could be applied."
 msgstr "套用合併前，分支關聯已發生變更。"
 
-#: includes/class-merge-service.php:302
+#: includes/class-merge-service.php:308
 msgid "The original post no longer exists."
 msgstr "原始文章已不存在。"
 
-#: includes/class-merge-service.php:305
+#: includes/class-merge-service.php:311
 msgid "The branch and original no longer use the same post type."
 msgstr "分支與原始文章已不再使用相同的內容類型。"
 
-#: includes/class-merge-service.php:308
+#: includes/class-merge-service.php:314
 msgid "You do not have permission to merge this branch."
 msgstr "你沒有權限合併這個分支。"
 
-#: includes/class-merge-service.php:328
+#: includes/class-merge-service.php:334
 msgid ""
 "This older branch has no three-way baseline. Review the original before "
 "forcing the merge."
 msgstr "這個舊版分支沒有三方比較基準。強制合併前請檢查原始文章。"
 
-#: includes/class-merge-service.php:330
+#: includes/class-merge-service.php:336
 msgid "The original post is unavailable, so this branch cannot be merged."
 msgstr "原始文章無法使用，因此無法合併此分支。"
 
-#: includes/class-merge-service.php:332 includes/class-workflow-service.php:731
+#: includes/class-merge-service.php:338 includes/class-workflow-service.php:796
 msgid ""
 "The branch and original contain overlapping changes. Review the detected "
 "conflicts before forcing the merge."
@@ -278,160 +278,160 @@ msgstr "分支與原始文章包含重疊變更。強制合併前請檢查偵測
 msgid "Field choices require a current review and cannot be forced."
 msgstr "欄位選擇需要以目前的檢查狀態為依據，且無法強制合併。"
 
-#: includes/class-sync-service.php:177
+#: includes/class-sync-service.php:178
 msgid "A post metadata value could not be synchronized."
 msgstr "無法同步某個文章中繼資料值。"
 
-#: includes/class-sync-service.php:187
+#: includes/class-sync-service.php:188
 msgid "Post metadata synchronization could not be verified."
 msgstr "無法驗證文章中繼資料同步結果。"
 
-#: includes/class-sync-service.php:298
+#: includes/class-sync-service.php:299
 msgid "Taxonomy synchronization could not be verified."
 msgstr "無法驗證分類法同步結果。"
 
-#: includes/class-sync-service.php:561
+#: includes/class-sync-service.php:564
 msgid "Conflict choices must cover exactly the current conflicts."
 msgstr "衝突選擇必須與目前的衝突完全對應。"
 
-#: includes/class-sync-service.php:567
+#: includes/class-sync-service.php:570
 msgid "Unsupported conflict choice."
 msgstr "不支援的衝突選擇。"
 
-#: includes/class-sync-service.php:574 includes/class-sync-service.php:608
+#: includes/class-sync-service.php:577 includes/class-sync-service.php:611
 msgid ""
 "The branch and original contain overlapping changes that require review."
 msgstr "分支與原始文章包含重疊變更，需要檢查。"
 
-#: includes/class-sync-service.php:638
+#: includes/class-sync-service.php:641
 msgid "The saved branch snapshot is invalid."
 msgstr "儲存的分支快照無效。"
 
-#: includes/class-sync-service.php:683
+#: includes/class-sync-service.php:686
 msgid "The merged post state could not be verified."
 msgstr "無法驗證合併後的文章狀態。"
 
-#: includes/class-workflow-service.php:158
-#: includes/class-workflow-service.php:729 build/index.js:9 src/index.js:1006
+#: includes/class-workflow-service.php:175
+#: includes/class-workflow-service.php:794 build/index.js:9 src/index.js:1006
 msgid ""
 "This branch needs approval for its current contents before it can be merged."
 msgstr "合併此分支前，必須先核准其目前內容。"
 
-#: includes/class-workflow-service.php:162
+#: includes/class-workflow-service.php:179
 msgid "Review the currently approved conflict choices before merging."
 msgstr "合併前請檢查目前已核准的衝突欄位選擇。"
 
-#: includes/class-workflow-service.php:192
+#: includes/class-workflow-service.php:216
 msgid "You cannot request review for this branch."
 msgstr "您無權提交此分支的審核申請。"
 
-#: includes/class-workflow-service.php:196
+#: includes/class-workflow-service.php:220
 msgid "This branch cannot be reviewed until its baseline is valid."
 msgstr "此分支的基準版本無效，暫時無法審核。"
 
-#: includes/class-workflow-service.php:202 build/index.js:7 src/index.js:754
+#: includes/class-workflow-service.php:226 build/index.js:7 src/index.js:754
 msgid "No mergeable branch changes are currently detected."
 msgstr "目前未偵測到可合併的分支變更。"
 
-#: includes/class-workflow-service.php:207
+#: includes/class-workflow-service.php:231
 msgid ""
 "Choose an original or branch value for every supported conflict before "
 "requesting review."
 msgstr "提交審核前，請為每個支援的衝突選擇保留原文或分支的值。"
 
-#: includes/class-workflow-service.php:234
+#: includes/class-workflow-service.php:259
 msgid "An independent authorized editor must review this branch."
 msgstr "此分支必須由具有權限的另一位編輯審核。"
 
-#: includes/class-workflow-service.php:237
+#: includes/class-workflow-service.php:262
 msgid "This branch has not been submitted for review."
 msgstr "此分支尚未提交審核。"
 
-#: includes/class-workflow-service.php:241
+#: includes/class-workflow-service.php:266
 msgid "The branch review state could not be verified."
 msgstr "無法驗證分支的審核狀態。"
 
-#: includes/class-workflow-service.php:245
+#: includes/class-workflow-service.php:270
 msgid ""
 "The branch changed after review was requested. Submit it for review again."
 msgstr "提交審核後分支已發生變更，請重新提交審核。"
 
-#: includes/class-workflow-service.php:252
+#: includes/class-workflow-service.php:277
 msgid "Resolve conflicting or unknown branch changes before approval."
 msgstr "核准前請解決衝突或無法辨識的分支變更。"
 
-#: includes/class-workflow-service.php:310
+#: includes/class-workflow-service.php:341
 msgid "You cannot schedule a merge for this branch."
 msgstr "您無權為此分支安排排程合併。"
 
-#: includes/class-workflow-service.php:313
+#: includes/class-workflow-service.php:344
 msgid "Choose a future time within the next year."
 msgstr "請選擇未來一年內的時間。"
 
-#: includes/class-workflow-service.php:322
+#: includes/class-workflow-service.php:353
 msgid "Review and resolve conflicts before scheduling a merge."
 msgstr "安排排程合併前，請先檢查並解決衝突。"
 
-#: includes/class-workflow-service.php:325
+#: includes/class-workflow-service.php:356
 msgid "Make changes to the branch before scheduling a merge."
 msgstr "請先修改分支，再安排排程合併。"
 
-#: includes/class-workflow-service.php:329
+#: includes/class-workflow-service.php:360
 msgid "The current content state could not be verified."
 msgstr "無法驗證目前內容狀態。"
 
-#: includes/class-workflow-service.php:335
+#: includes/class-workflow-service.php:366
 msgid "WordPress could not schedule the merge."
 msgstr "WordPress 無法安排排程合併。"
 
-#: includes/class-workflow-service.php:352
+#: includes/class-workflow-service.php:384
 msgid "You cannot cancel this scheduled merge."
 msgstr "您無權取消此排程合併。"
 
-#: includes/class-workflow-service.php:463 build/index.js:9 src/index.js:954
+#: includes/class-workflow-service.php:508 build/index.js:9 src/index.js:954
 msgid "Review / schedule"
 msgstr "審核／排程"
 
-#: includes/class-workflow-service.php:485 build/index.js:9 src/index.js:1195
+#: includes/class-workflow-service.php:531 build/index.js:9 src/index.js:1195
 msgid "Branch review & schedule"
 msgstr "分支審核與排程合併"
 
-#: includes/class-workflow-service.php:510
+#: includes/class-workflow-service.php:563
 msgid "Post Branch Workflow"
 msgstr "文章分支工作流程"
 
-#: includes/class-workflow-service.php:510
-#: includes/class-workflow-service.php:520
-#: includes/class-workflow-service.php:533 build/index.js:9 src/index.js:942
+#: includes/class-workflow-service.php:563
+#: includes/class-workflow-service.php:578
+#: includes/class-workflow-service.php:591 build/index.js:9 src/index.js:942
 msgid "Branch Workflow"
 msgstr "分支工作流程"
 
-#: includes/class-workflow-service.php:520
+#: includes/class-workflow-service.php:578
 msgid ""
 "Open an editable working branch and follow its Workflow link to request "
 "review or schedule a merge."
 msgstr "開啟可編輯的工作分支，透過其中的工作流程連結提交審核或安排排程合併。"
 
-#: includes/class-workflow-service.php:536
+#: includes/class-workflow-service.php:594
 msgid "Review changes in branch editor"
 msgstr "在分支編輯器中檢查變更"
 
-#: includes/class-workflow-service.php:538 build/index.js:3 build/index.js:9
+#: includes/class-workflow-service.php:596 build/index.js:3 build/index.js:9
 #: src/index.js:285 src/index.js:964
 msgid "Review status:"
 msgstr "審核狀態："
 
-#: includes/class-workflow-service.php:544
+#: includes/class-workflow-service.php:602
 msgid "Branch creator:"
 msgstr "分支建立者："
 
-#: includes/class-workflow-service.php:547
+#: includes/class-workflow-service.php:605
 msgid "Last reviewed by:"
 msgstr "最近審核者："
 
 # Added 2.3 editorial workflow strings; previously approved entries above are unchanged.
 #. translators: 1: branch changes, 2: original changes, 3: conflicts, 4: auto-mergeable fields.
-#: includes/class-workflow-service.php:552
+#: includes/class-workflow-service.php:610
 #, php-format
 msgid ""
 "%1$d branch changes · %2$d original changes · %3$d conflicts · %4$d auto-"
@@ -439,26 +439,26 @@ msgid ""
 msgstr ""
 "分支變更 %1$d 項 · 原文變更 %2$d 項 · 衝突 %3$d 項 · 可自動合併欄位 %4$d 項"
 
-#: includes/class-workflow-service.php:555
+#: includes/class-workflow-service.php:613
 msgid "Proposed conflict resolutions"
 msgstr "提交的衝突解決方案"
 
-#: includes/class-workflow-service.php:557 build/index.js:3 build/index.js:7
+#: includes/class-workflow-service.php:615 build/index.js:3 build/index.js:7
 #: src/index.js:154 src/index.js:715
 msgid "Original now"
 msgstr "原始文章目前值"
 
-#: includes/class-workflow-service.php:557 build/index.js:3 build/index.js:7
+#: includes/class-workflow-service.php:615 build/index.js:3 build/index.js:7
 #: src/index.js:159 src/index.js:723
 msgid "Branch now"
 msgstr "分支目前值"
 
-#: includes/class-workflow-service.php:565 build/index.js:3 build/index.js:9
+#: includes/class-workflow-service.php:623 build/index.js:3 build/index.js:9
 #: src/index.js:287 src/index.js:974
 msgid "Scheduled (UTC):"
 msgstr "排程合併時間（UTC）："
 
-#: includes/class-workflow-service.php:571
+#: includes/class-workflow-service.php:629
 msgid ""
 "Changes to the original or branch after approval or scheduling invalidate "
 "the stored review. Scheduled merges use WP-Cron and require a working "
@@ -467,16 +467,16 @@ msgstr ""
 "核准或排程後，若原文或分支發生變更，既有審核將失效。排程合併使用 WP-Cron，請"
 "確保 WordPress 排程工作正常運作。"
 
-#: includes/class-workflow-service.php:573
+#: includes/class-workflow-service.php:631
 msgid ""
 "Choose the conflict values in the branch editor before requesting review."
 msgstr "請先在分支編輯器中選擇衝突欄位的值，再提交審核。"
 
-#: includes/class-workflow-service.php:575 build/index.js:9 src/index.js:1055
+#: includes/class-workflow-service.php:633 build/index.js:9 src/index.js:1055
 msgid "Request review"
 msgstr "提交審核"
 
-#: includes/class-workflow-service.php:578 build/index.js:9 src/index.js:1014
+#: includes/class-workflow-service.php:636 build/index.js:9 src/index.js:1014
 msgid ""
 "Open Review changes in the editor and inspect Base, Original and Branch "
 "before deciding. Approval applies only to the exact requested snapshot."
@@ -484,97 +484,97 @@ msgstr ""
 "請在編輯器中開啟「檢查變更」，比較基準、原文與分支後再決定。核准僅對提交審核"
 "時的確切內容有效。"
 
-#: includes/class-workflow-service.php:579 build/index.js:9 src/index.js:1103
+#: includes/class-workflow-service.php:637 build/index.js:9 src/index.js:1103
 msgid "Approve current changes"
 msgstr "核准目前的變更"
 
-#: includes/class-workflow-service.php:580 build/index.js:9 src/index.js:1119
+#: includes/class-workflow-service.php:638 build/index.js:9 src/index.js:1119
 msgid "Request changes"
 msgstr "要求修改"
 
-#: includes/class-workflow-service.php:582
+#: includes/class-workflow-service.php:640
 msgid "Schedule safe merge"
 msgstr "安排安全合併"
 
-#: includes/class-workflow-service.php:586 build/index.js:9 src/index.js:1129
+#: includes/class-workflow-service.php:644 build/index.js:9 src/index.js:1129
 msgid "Site-local date and time"
 msgstr "網站本地日期與時間"
 
-#: includes/class-workflow-service.php:587 build/index.js:9 src/index.js:1168
+#: includes/class-workflow-service.php:645 build/index.js:9 src/index.js:1168
 msgid "Schedule merge"
 msgstr "安排排程合併"
 
-#: includes/class-workflow-service.php:590 build/index.js:9 src/index.js:1185
+#: includes/class-workflow-service.php:648 build/index.js:9 src/index.js:1185
 msgid "Cancel scheduled merge"
 msgstr "取消排程合併"
 
-#: includes/class-workflow-service.php:623
+#: includes/class-workflow-service.php:683
 msgid "Pending editorial reviews"
 msgstr "待審核的編輯申請"
 
-#: includes/class-workflow-service.php:634
+#: includes/class-workflow-service.php:694
 msgid "No reviews requiring your approval in the most recent 50 submissions."
 msgstr "最近 50 筆審核申請中，沒有需要您核准的項目。"
 
-#: includes/class-workflow-service.php:643
+#: includes/class-workflow-service.php:705
 msgid "Site-wide approval policy"
 msgstr "全站核准政策"
 
-#: includes/class-workflow-service.php:646
+#: includes/class-workflow-service.php:708
 msgid "Require independent approval before every branch merge"
 msgstr "每次合併分支前都必須經過獨立核准"
 
-#: includes/class-workflow-service.php:664 build/index.js:9 src/index.js:1065
+#: includes/class-workflow-service.php:727 build/index.js:9 src/index.js:1065
 msgid "Review note"
 msgstr "審核備註"
 
-#: includes/class-workflow-service.php:698
+#: includes/class-workflow-service.php:763
 msgid "Approved"
 msgstr "已核准"
 
-#: includes/class-workflow-service.php:703
+#: includes/class-workflow-service.php:768
 msgid "Approval out of date"
 msgstr "核准已過期"
 
-#: includes/class-workflow-service.php:705
+#: includes/class-workflow-service.php:770
 msgid "Pending review"
 msgstr "待審核"
 
-#: includes/class-workflow-service.php:707
+#: includes/class-workflow-service.php:772
 msgid "Changes requested"
 msgstr "已要求修改"
 
-#: includes/class-workflow-service.php:709
+#: includes/class-workflow-service.php:774
 msgid "Not requested"
 msgstr "未提交審核"
 
-#: includes/class-workflow-service.php:725
+#: includes/class-workflow-service.php:790
 msgid ""
 "The scheduled merge did not run because the content changed after it was "
 "scheduled."
 msgstr "由於內容在安排合併後發生變更，排程合併未執行。"
 
-#: includes/class-workflow-service.php:727
+#: includes/class-workflow-service.php:792
 msgid ""
 "The scheduled merge did not run because the person who scheduled it can no "
 "longer edit this branch."
 msgstr "由於安排合併的使用者已無法編輯此分支，排程合併未執行。"
 
 #. translators: %s: internal error code.
-#: includes/class-workflow-service.php:735
+#: includes/class-workflow-service.php:800
 #, php-format
 msgid "The scheduled merge could not be completed (error code: %s)."
 msgstr "排程合併未能完成（錯誤代碼：%s）。"
 
-#: includes/class-workflow-service.php:778
+#: includes/class-workflow-service.php:844
 msgid "Enter a valid site-local date and time."
 msgstr "請輸入網站時區下有效的日期和時間。"
 
-#: includes/class-workflow-service.php:782
+#: includes/class-workflow-service.php:848
 msgid "Unknown workflow operation."
 msgstr "未知的工作流程操作。"
 
-#: includes/class-workflow-service.php:794
+#: includes/class-workflow-service.php:861
 msgid "You cannot view this workflow."
 msgstr "您無權檢視此工作流程。"
 
