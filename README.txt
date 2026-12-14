@@ -4,7 +4,7 @@ Tags: post branch, editorial workflow, staging, revision, gutenberg
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.3.4
+Stable tag: 2.3.5
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -282,6 +282,14 @@ The Block Editor source is in `src/index.js` and is built with `@wordpress/scrip
 Human-readable source code and build tooling are maintained at https://github.com/hsxk/WP-Branches-For-Post/.
 
 == Changelog ==
+
+= 2.3.5 =
+* Fixed branch creation, rebase, merge and review notes when post content or notes contain backslashes.
+* Tightened independent editorial approval so the user who requested a review cannot approve their own request.
+* Checked attachment readability (`read_post`) before exposing featured image titles and thumbnails in merge reviews, and escaped the workflow admin-bar title.
+* Made remaining user-facing workflow and conflict messages translatable, improved pluralization, and updated Japanese, Simplified Chinese and Traditional Chinese translations.
+* Verified and marked compatibility up to WordPress 7.2.
+* Refreshed WordPress JavaScript dependencies and remediated high/critical development dependency advisories.
 
 = 2.3.4 =
 * Refreshed WordPress JavaScript dependencies and build tooling.
