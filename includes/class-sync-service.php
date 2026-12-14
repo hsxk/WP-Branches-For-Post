@@ -558,13 +558,13 @@ final class Sync_Service {
 			sort( $expected );
 			sort( $selected );
 			if ( $force || $expected !== $selected ) {
-				return new \WP_Error( 'wbfp_invalid_resolutions', 'Conflict choices must cover exactly the current conflicts.' );
+				return new \WP_Error( 'wbfp_invalid_resolutions', __( 'Conflict choices must cover exactly the current conflicts.', 'wp-branches-for-post' ) );
 			}
 			foreach ( $resolutions as $path => $choice ) {
 				// Arbitrary metadata and password values are not exposed in the review UI.
 				if ( ! in_array( $path, array( 'post.post_title', 'post.post_excerpt', 'post.post_content', 'post.menu_order', 'post.comment_status', 'post.ping_status' ), true )
 					|| ! in_array( $choice, array( 'original', 'branch' ), true ) ) {
-					return new \WP_Error( 'wbfp_invalid_resolutions', 'Unsupported conflict choice.' );
+					return new \WP_Error( 'wbfp_invalid_resolutions', __( 'Unsupported conflict choice.', 'wp-branches-for-post' ) );
 				}
 			}
 		}

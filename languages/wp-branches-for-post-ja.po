@@ -18,17 +18,17 @@ msgstr ""
 "X-Domain: wp-branches-for-post\n"
 
 #. Plugin Name of the plugin
-#: post-branch.php
+#: post-branch.php:3
 msgid "WP Branches For Post"
 msgstr "WP Branches For Post"
 
 #. Plugin URI of the plugin
-#: post-branch.php
+#: post-branch.php:4
 msgid "https://github.com/hsxk/WP-Branches-For-Post/"
 msgstr "https://github.com/hsxk/WP-Branches-For-Post/"
 
 #. Description of the plugin
-#: post-branch.php
+#: post-branch.php:5
 msgid ""
 "Create safe working branches for published WordPress content and merge them "
 "back without changing the public post while editing."
@@ -37,17 +37,17 @@ msgstr ""
 "の投稿を変更せず、作業完了後に変更内容を元の投稿へマージできます。"
 
 #. Author of the plugin
-#: post-branch.php
+#: post-branch.php:9
 msgid "Hao Kexin"
 msgstr "Hao Kexin"
 
 #. Author URI of the plugin
-#: post-branch.php
+#: post-branch.php:10
 msgid "https://time2log.com/about/"
 msgstr "https://time2log.com/about/"
 
-#: includes/class-admin.php:95 build/index.js:9 src/index.js:1029
-#: src/index.js:1231
+#: includes/class-admin.php:95 build/index.js:9 src/index.js:1027
+#: src/index.js:1229
 msgid "Review changes"
 msgstr "変更を確認"
 
@@ -71,7 +71,7 @@ msgid "Existing branches"
 msgstr "既存のブランチ"
 
 #: includes/class-admin.php:296 includes/class-admin.php:318
-#: includes/class-admin.php:331 build/index.js:9 src/index.js:1359
+#: includes/class-admin.php:331 build/index.js:9 src/index.js:1357
 msgid "Post Branch"
 msgstr "投稿ブランチ"
 
@@ -139,30 +139,30 @@ msgstr ""
 msgid "The branch relationship metadata could not be stored."
 msgstr "ブランチの関連付けメタデータを保存できませんでした。"
 
-#: includes/class-branch-service.php:326 includes/class-merge-service.php:292
+#: includes/class-branch-service.php:337 includes/class-merge-service.php:292
 msgid "This post is not an active branch."
 msgstr "この投稿は有効なブランチではありません。"
 
-#: includes/class-branch-service.php:332
+#: includes/class-branch-service.php:343
 msgid "The original post is unavailable."
 msgstr "元の投稿を利用できません。"
 
-#: includes/class-branch-service.php:336
+#: includes/class-branch-service.php:347
 msgid "You do not have permission to update this branch."
 msgstr "このブランチを更新する権限がありません。"
 
-#: includes/class-branch-service.php:341
+#: includes/class-branch-service.php:352
 msgid "This older branch cannot be automatically updated from the original."
 msgstr "この旧形式のブランチは元の投稿から自動更新できません。"
 
-#: includes/class-branch-service.php:356
+#: includes/class-branch-service.php:367
 msgid ""
 "The branch could not be snapshotted before updating it from the original."
 msgstr ""
 "元の投稿からブランチを更新する前に、ブランチのスナップショットを作成できませ"
 "んでした。"
 
-#: includes/class-branch-service.php:376 includes/class-branch-service.php:431
+#: includes/class-branch-service.php:387 includes/class-branch-service.php:442
 msgid ""
 "The branch or original changed while the branch was being updated. Review "
 "the latest changes and try again."
@@ -170,30 +170,42 @@ msgstr ""
 "ブランチの更新中にブランチまたは元の投稿が変更されました。最新の変更内容を確"
 "認して、もう一度お試しください。"
 
-#: includes/class-branch-service.php:387 includes/class-branch-service.php:420
-#: includes/class-branch-service.php:443
+#: includes/class-branch-service.php:398 includes/class-branch-service.php:431
+#: includes/class-branch-service.php:454
 msgid ""
 "Updating the branch failed and its previous state could not be fully "
 "restored automatically."
 msgstr ""
 "ブランチの更新に失敗し、以前の状態を自動で完全には復元できませんでした。"
 
-#: includes/class-branch-service.php:398
+#: includes/class-branch-service.php:409
 msgid "The branch could not be updated. Its previous state was restored."
 msgstr "ブランチを更新できなかったため、更新前の状態に復元しました。"
 
-#: includes/class-branch-service.php:455
+#: includes/class-branch-service.php:466
 msgid ""
 "The branch baseline could not be updated. Its previous state was restored."
 msgstr "ブランチの基準情報を更新できなかったため、以前の状態に復元しました。"
 
-#: includes/class-branch-service.php:542 includes/class-branch-service.php:576
+#: includes/class-branch-service.php:553 includes/class-branch-service.php:587
 msgid "The branch baseline snapshot could not be stored."
 msgstr "ブランチの基準スナップショットを保存できませんでした。"
 
 #: includes/class-merge-service.php:82
 msgid "You do not have permission to force this merge."
 msgstr "このマージを強制実行する権限がありません。"
+
+#: includes/class-merge-service.php:89
+msgid "Do not combine force merge with field choices."
+msgstr "強制マージと項目ごとの選択は併用できません。"
+
+#: includes/class-merge-service.php:92
+msgid "No resolvable conflict state is available."
+msgstr "解決できる競合がありません。"
+
+#: includes/class-merge-service.php:136
+msgid "The selected conflict values changed during review."
+msgstr "レビュー中に、選択した競合の値が変更されました。"
 
 #: includes/class-merge-service.php:161
 msgid "The branch or original could not be snapshotted before merging."
@@ -273,13 +285,17 @@ msgstr ""
 msgid "The original post is unavailable, so this branch cannot be merged."
 msgstr "元の投稿を利用できないため、このブランチはマージできません。"
 
-#: includes/class-merge-service.php:332
+#: includes/class-merge-service.php:332 includes/class-workflow-service.php:731
 msgid ""
 "The branch and original contain overlapping changes. Review the detected "
 "conflicts before forcing the merge."
 msgstr ""
 "ブランチと元の投稿に重複する変更があります。強制マージする前に検出された競合"
 "を確認してください。"
+
+#: includes/class-rest-controller.php:229
+msgid "Field choices require a current review and cannot be forced."
+msgstr "項目の選択には最新のレビューが必要で、強制マージはできません。"
 
 #: includes/class-sync-service.php:177
 msgid "A post metadata value could not be synchronized."
@@ -289,24 +305,33 @@ msgstr "投稿メタデータの値を同期できませんでした。"
 msgid "Post metadata synchronization could not be verified."
 msgstr "投稿メタデータの同期結果を確認できませんでした。"
 
-#: includes/class-sync-service.php:273
+#: includes/class-sync-service.php:298
 msgid "Taxonomy synchronization could not be verified."
 msgstr "タクソノミーの同期結果を確認できませんでした。"
 
-#: includes/class-sync-service.php:549 includes/class-sync-service.php:583
+#: includes/class-sync-service.php:561
+msgid "Conflict choices must cover exactly the current conflicts."
+msgstr "現在の競合すべてについて、過不足なく選択する必要があります。"
+
+#: includes/class-sync-service.php:567
+msgid "Unsupported conflict choice."
+msgstr "対応していない競合の選択です。"
+
+#: includes/class-sync-service.php:574 includes/class-sync-service.php:608
 msgid ""
 "The branch and original contain overlapping changes that require review."
 msgstr "ブランチと元の投稿に重複する変更があります。確認が必要です。"
 
-#: includes/class-sync-service.php:613
+#: includes/class-sync-service.php:638
 msgid "The saved branch snapshot is invalid."
 msgstr "保存されたブランチのスナップショットが無効です。"
 
-#: includes/class-sync-service.php:658
+#: includes/class-sync-service.php:683
 msgid "The merged post state could not be verified."
 msgstr "マージ後の投稿状態を確認できませんでした。"
 
-#: includes/class-workflow-service.php:158 build/index.js:9 src/index.js:1008
+#: includes/class-workflow-service.php:158
+#: includes/class-workflow-service.php:729 build/index.js:9 src/index.js:1006
 msgid ""
 "This branch needs approval for its current contents before it can be merged."
 msgstr "このブランチをマージするには、現在の内容に対する承認が必要です。"
@@ -323,8 +348,7 @@ msgstr "このブランチのレビューを依頼する権限がありません
 msgid "This branch cannot be reviewed until its baseline is valid."
 msgstr "基準となる状態が有効になるまで、このブランチはレビューできません。"
 
-#: includes/class-workflow-service.php:202 build/index.js:7 build/index.js:9
-#: src/index.js:754 src/index.js:967
+#: includes/class-workflow-service.php:202 build/index.js:7 src/index.js:754
 msgid "No mergeable branch changes are currently detected."
 msgstr "現在、マージ可能なブランチ変更は検出されていません。"
 
@@ -386,11 +410,11 @@ msgstr "WordPress はマージを予約できませんでした。"
 msgid "You cannot cancel this scheduled merge."
 msgstr "このマージ予約を取り消す権限がありません。"
 
-#: includes/class-workflow-service.php:463 build/index.js:9 src/index.js:952
+#: includes/class-workflow-service.php:463 build/index.js:9 src/index.js:954
 msgid "Review / schedule"
 msgstr "レビュー／予約"
 
-#: includes/class-workflow-service.php:485 build/index.js:9 src/index.js:1197
+#: includes/class-workflow-service.php:485 build/index.js:9 src/index.js:1195
 msgid "Branch review & schedule"
 msgstr "ブランチのレビューと予約"
 
@@ -400,7 +424,7 @@ msgstr "投稿ブランチワークフロー"
 
 #: includes/class-workflow-service.php:510
 #: includes/class-workflow-service.php:520
-#: includes/class-workflow-service.php:533 build/index.js:9 src/index.js:940
+#: includes/class-workflow-service.php:533 build/index.js:9 src/index.js:942
 msgid "Branch Workflow"
 msgstr "ブランチワークフロー"
 
@@ -416,22 +440,22 @@ msgstr ""
 msgid "Review changes in branch editor"
 msgstr "ブランチエディターで変更を確認"
 
-#: includes/class-workflow-service.php:539 build/index.js:3 build/index.js:9
-#: src/index.js:285 src/index.js:962
+#: includes/class-workflow-service.php:538 build/index.js:3 build/index.js:9
+#: src/index.js:285 src/index.js:964
 msgid "Review status:"
 msgstr "レビュー状態："
 
-#: includes/class-workflow-service.php:545
+#: includes/class-workflow-service.php:544
 msgid "Branch creator:"
 msgstr "ブランチ作成者："
 
-#: includes/class-workflow-service.php:548
+#: includes/class-workflow-service.php:547
 msgid "Last reviewed by:"
 msgstr "最終レビュアー："
 
 # Added 2.3 editorial workflow strings; previously approved entries above are unchanged.
 #. translators: 1: branch changes, 2: original changes, 3: conflicts, 4: auto-mergeable fields.
-#: includes/class-workflow-service.php:553
+#: includes/class-workflow-service.php:552
 #, php-format
 msgid ""
 "%1$d branch changes · %2$d original changes · %3$d conflicts · %4$d auto-"
@@ -440,26 +464,26 @@ msgstr ""
 "ブランチの変更 %1$d 件 · 元の投稿の変更 %2$d 件 · 競合 %3$d 件 · 自動マージ可"
 "能 %4$d 項目"
 
-#: includes/class-workflow-service.php:556
+#: includes/class-workflow-service.php:555
 msgid "Proposed conflict resolutions"
 msgstr "提案された競合解決内容"
 
-#: includes/class-workflow-service.php:558 build/index.js:3 build/index.js:7
+#: includes/class-workflow-service.php:557 build/index.js:3 build/index.js:7
 #: src/index.js:154 src/index.js:715
 msgid "Original now"
 msgstr "現在の元の投稿"
 
-#: includes/class-workflow-service.php:558 build/index.js:3 build/index.js:7
+#: includes/class-workflow-service.php:557 build/index.js:3 build/index.js:7
 #: src/index.js:159 src/index.js:723
 msgid "Branch now"
 msgstr "現在のブランチ"
 
-#: includes/class-workflow-service.php:566 build/index.js:3 build/index.js:9
-#: src/index.js:287 src/index.js:976
+#: includes/class-workflow-service.php:565 build/index.js:3 build/index.js:9
+#: src/index.js:287 src/index.js:974
 msgid "Scheduled (UTC):"
 msgstr "予約日時（UTC）："
 
-#: includes/class-workflow-service.php:572
+#: includes/class-workflow-service.php:571
 msgid ""
 "Changes to the original or branch after approval or scheduling invalidate "
 "the stored review. Scheduled merges use WP-Cron and require a working "
@@ -469,17 +493,17 @@ msgstr ""
 "なります。予約マージには WP-Cron を使用するため、WordPress の cron が動作して"
 "いる必要があります。"
 
-#: includes/class-workflow-service.php:574
+#: includes/class-workflow-service.php:573
 msgid ""
 "Choose the conflict values in the branch editor before requesting review."
 msgstr ""
 "レビューを依頼する前に、ブランチエディターで競合する値を選択してください。"
 
-#: includes/class-workflow-service.php:576 build/index.js:9 src/index.js:1057
+#: includes/class-workflow-service.php:575 build/index.js:9 src/index.js:1055
 msgid "Request review"
 msgstr "レビューを依頼"
 
-#: includes/class-workflow-service.php:579 build/index.js:9 src/index.js:1016
+#: includes/class-workflow-service.php:578 build/index.js:9 src/index.js:1014
 msgid ""
 "Open Review changes in the editor and inspect Base, Original and Branch "
 "before deciding. Approval applies only to the exact requested snapshot."
@@ -487,60 +511,99 @@ msgstr ""
 "エディターで「変更を確認」を開き、承認前に基準・元の投稿・ブランチを比較して"
 "ください。承認は申請時点の内容にのみ適用されます。"
 
-#: includes/class-workflow-service.php:580 build/index.js:9 src/index.js:1105
+#: includes/class-workflow-service.php:579 build/index.js:9 src/index.js:1103
 msgid "Approve current changes"
 msgstr "現在の変更を承認"
 
-#: includes/class-workflow-service.php:581 build/index.js:9 src/index.js:1121
+#: includes/class-workflow-service.php:580 build/index.js:9 src/index.js:1119
 msgid "Request changes"
 msgstr "修正を依頼"
 
-#: includes/class-workflow-service.php:583
+#: includes/class-workflow-service.php:582
 msgid "Schedule safe merge"
 msgstr "安全なマージを予約"
 
-#: includes/class-workflow-service.php:587 build/index.js:9 src/index.js:1131
+#: includes/class-workflow-service.php:586 build/index.js:9 src/index.js:1129
 msgid "Site-local date and time"
 msgstr "サイトの日時"
 
-#: includes/class-workflow-service.php:588 build/index.js:9 src/index.js:1170
+#: includes/class-workflow-service.php:587 build/index.js:9 src/index.js:1168
 msgid "Schedule merge"
 msgstr "マージを予約"
 
-#: includes/class-workflow-service.php:591 build/index.js:3 build/index.js:9
-#: src/index.js:289 src/index.js:1187
+#: includes/class-workflow-service.php:590 build/index.js:9 src/index.js:1185
 msgid "Cancel scheduled merge"
 msgstr "予約済みマージを取り消す"
 
-#: includes/class-workflow-service.php:624
+#: includes/class-workflow-service.php:623
 msgid "Pending editorial reviews"
 msgstr "承認待ちの編集レビュー"
 
-#: includes/class-workflow-service.php:635
+#: includes/class-workflow-service.php:634
 msgid "No reviews requiring your approval in the most recent 50 submissions."
 msgstr "直近50件の申請に、あなたの承認が必要なレビューはありません。"
 
-#: includes/class-workflow-service.php:644
+#: includes/class-workflow-service.php:643
 msgid "Site-wide approval policy"
 msgstr "サイト全体の承認ポリシー"
 
-#: includes/class-workflow-service.php:647
+#: includes/class-workflow-service.php:646
 msgid "Require independent approval before every branch merge"
 msgstr "すべてのブランチマージに別の編集者の承認を必須にする"
 
-#: includes/class-workflow-service.php:665 build/index.js:9 src/index.js:1067
+#: includes/class-workflow-service.php:664 build/index.js:9 src/index.js:1065
 msgid "Review note"
 msgstr "レビューコメント"
 
+#: includes/class-workflow-service.php:698
+msgid "Approved"
+msgstr "承認済み"
+
+#: includes/class-workflow-service.php:703
+msgid "Approval out of date"
+msgstr "承認が古くなっています"
+
+#: includes/class-workflow-service.php:705
+msgid "Pending review"
+msgstr "レビュー待ち"
+
+#: includes/class-workflow-service.php:707
+msgid "Changes requested"
+msgstr "修正依頼あり"
+
+#: includes/class-workflow-service.php:709
+msgid "Not requested"
+msgstr "未依頼"
+
 #: includes/class-workflow-service.php:725
+msgid ""
+"The scheduled merge did not run because the content changed after it was "
+"scheduled."
+msgstr "予約後に内容が変更されたため、予約済みマージは実行されませんでした。"
+
+#: includes/class-workflow-service.php:727
+msgid ""
+"The scheduled merge did not run because the person who scheduled it can no "
+"longer edit this branch."
+msgstr ""
+"予約したユーザーがこのブランチを編集できなくなったため、予約済みマージは実行"
+"されませんでした。"
+
+#. translators: %s: internal error code.
+#: includes/class-workflow-service.php:735
+#, php-format
+msgid "The scheduled merge could not be completed (error code: %s)."
+msgstr "予約済みマージを完了できませんでした（エラーコード：%s）。"
+
+#: includes/class-workflow-service.php:778
 msgid "Enter a valid site-local date and time."
 msgstr "サイトのタイムゾーンに基づく有効な日時を入力してください。"
 
-#: includes/class-workflow-service.php:729
+#: includes/class-workflow-service.php:782
 msgid "Unknown workflow operation."
 msgstr "不明なワークフロー操作です。"
 
-#: includes/class-workflow-service.php:741
+#: includes/class-workflow-service.php:794
 msgid "You cannot view this workflow."
 msgstr "このワークフローを表示する権限がありません。"
 
@@ -606,7 +669,7 @@ msgstr "メタデータ: %s"
 msgid "Taxonomy: %s"
 msgstr "タクソノミー: %s"
 
-#: build/index.js:3 build/index.js:9 src/index.js:62 src/index.js:965
+#: build/index.js:3 build/index.js:9 src/index.js:62 src/index.js:967
 msgid "Ready"
 msgstr "マージ可能"
 
@@ -649,6 +712,10 @@ msgstr "基準"
 #: build/index.js:3 src/index.js:249
 msgid "Save changes before requesting review or scheduling a merge."
 msgstr "レビュー依頼やマージ予約の前に変更を保存してください。"
+
+#: build/index.js:3 src/index.js:289
+msgid "Scheduled merge cancelled."
+msgstr "予約済みマージを取り消しました。"
 
 #: build/index.js:3 src/index.js:320
 msgid ""
@@ -737,7 +804,7 @@ msgstr "競合しない他の変更は保持されます。上記の値を確認
 msgid "Choose"
 msgstr "選択してください"
 
-#: build/index.js:7 build/index.js:9 src/index.js:743 src/index.js:1350
+#: build/index.js:7 build/index.js:9 src/index.js:743 src/index.js:1348
 msgid "Merge selected values"
 msgstr "選択した値でマージ"
 
@@ -796,49 +863,52 @@ msgstr "元の投稿を開く"
 #. translators: %d: number of synced patterns referenced by the branch.
 #: build/index.js:9 src/index.js:899
 msgid ""
-"This branch references %d synced pattern(s). Editing a synced pattern is "
+"This branch references %d synced pattern. Editing a synced pattern is global "
+"in WordPress and is not isolated by the branch."
+msgid_plural ""
+"This branch references %d synced patterns. Editing a synced pattern is "
 "global in WordPress and is not isolated by the branch."
-msgstr ""
+msgstr[0] ""
 "このブランチは同期パターンを %d 件参照しています。同期パターンの編集は "
 "WordPress 全体に反映され、ブランチでは分離されません。"
 
-#: build/index.js:9 src/index.js:918
+#: build/index.js:9 src/index.js:920
 msgid "Preview branch"
 msgstr "ブランチをプレビュー"
 
-#: build/index.js:9 src/index.js:928
+#: build/index.js:9 src/index.js:930
 msgid "View original"
 msgstr "元の投稿を表示"
 
-#: build/index.js:9 src/index.js:951 src/index.js:1282 src/index.js:1334
+#: build/index.js:9 src/index.js:953 src/index.js:1280 src/index.js:1332
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: build/index.js:9 src/index.js:1213
+#: build/index.js:9 src/index.js:1211
 msgid "Updating…"
 msgstr "更新中…"
 
-#: build/index.js:9 src/index.js:1214
+#: build/index.js:9 src/index.js:1212
 msgid "Update branch from original"
 msgstr "元の投稿からブランチを更新"
 
-#: build/index.js:9 src/index.js:1230
+#: build/index.js:9 src/index.js:1228
 msgid "Hide merge review"
 msgstr "マージ確認を閉じる"
 
-#: build/index.js:9 src/index.js:1242
+#: build/index.js:9 src/index.js:1240
 msgid "Discard branch"
 msgstr "ブランチを破棄"
 
-#: build/index.js:9 src/index.js:1256
+#: build/index.js:9 src/index.js:1254
 msgid "Force merge conflicts?"
 msgstr "競合を強制マージしますか？"
 
-#: build/index.js:9 src/index.js:1257
+#: build/index.js:9 src/index.js:1255
 msgid "Discard this branch?"
 msgstr "このブランチを破棄しますか？"
 
-#: build/index.js:9 src/index.js:1264
+#: build/index.js:9 src/index.js:1262
 msgid ""
 "Force merge will prefer branch values for the listed conflicts. Non-"
 "conflicting newer work on the original is still preserved."
@@ -846,24 +916,24 @@ msgstr ""
 "強制マージでは、一覧の競合に対してブランチ側の値を優先します。競合しない元の"
 "投稿の新しい変更は引き続き保持されます。"
 
-#: build/index.js:9 src/index.js:1268
+#: build/index.js:9 src/index.js:1266
 msgid ""
 "The branch will be moved to Trash. The public original will not be changed."
 msgstr "ブランチはゴミ箱へ移動されます。公開中の元の投稿は変更されません。"
 
-#: build/index.js:9 src/index.js:1300
+#: build/index.js:9 src/index.js:1298
 msgid "Force merge"
 msgstr "強制マージ"
 
-#: build/index.js:9 src/index.js:1301
+#: build/index.js:9 src/index.js:1299
 msgid "Move to Trash"
 msgstr "ゴミ箱へ移動"
 
-#: build/index.js:9 src/index.js:1311
+#: build/index.js:9 src/index.js:1309
 msgid "Confirm selected conflict values"
 msgstr "選択した競合解決内容の確認"
 
-#: build/index.js:9 src/index.js:1320
+#: build/index.js:9 src/index.js:1318
 msgid ""
 "The selected values will replace those conflicts. Other independent edits "
 "remain preserved."

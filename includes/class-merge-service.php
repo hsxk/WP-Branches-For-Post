@@ -86,10 +86,10 @@ final class Merge_Service {
 
 		$analysis = $this->branches->analyze_branch( $branch_id );
 		if ( $force && ! empty( $resolutions ) ) {
-			return new \WP_Error( 'wbfp_invalid_resolutions', 'Do not combine force merge with field choices.', array( 'status' => 400 ) );
+			return new \WP_Error( 'wbfp_invalid_resolutions', __( 'Do not combine force merge with field choices.', 'wp-branches-for-post' ), array( 'status' => 400 ) );
 		}
 		if ( ! empty( $resolutions ) && Branch_Service::CONFLICT_CONFLICT !== ( $analysis['state'] ?? '' ) ) {
-			return new \WP_Error( 'wbfp_invalid_resolutions', 'No resolvable conflict state is available.', array( 'status' => 409 ) );
+			return new \WP_Error( 'wbfp_invalid_resolutions', __( 'No resolvable conflict state is available.', 'wp-branches-for-post' ), array( 'status' => 409 ) );
 		}
 		$initial_resolution_state = ! empty( $resolutions ) ? wp_json_encode(
 			array(
@@ -133,7 +133,7 @@ final class Merge_Service {
 				)
 			);
 			if ( false === $initial_resolution_state || false === $current_resolution_state || ! hash_equals( $initial_resolution_state, $current_resolution_state ) ) {
-				return new \WP_Error( 'wbfp_review_state_changed', 'The selected conflict values changed during review.', array( 'status' => 409 ) );
+				return new \WP_Error( 'wbfp_review_state_changed', __( 'The selected conflict values changed during review.', 'wp-branches-for-post' ), array( 'status' => 409 ) );
 			}
 		}
 		if ( ! $force && empty( $resolutions ) && in_array( $analysis['state'] ?? '', array( Branch_Service::CONFLICT_CONFLICT, Branch_Service::CONFLICT_CHANGED, Branch_Service::CONFLICT_UNKNOWN, Branch_Service::CONFLICT_MISSING ), true ) ) {

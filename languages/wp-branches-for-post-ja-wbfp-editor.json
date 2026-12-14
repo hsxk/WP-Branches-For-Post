@@ -214,6 +214,9 @@
       "Scheduled (UTC):": [
         "予約日時（UTC）："
       ],
+      "Scheduled merge cancelled.": [
+        "予約済みマージを取り消しました。"
+      ],
       "Site-local date and time": [
         "サイトの日時"
       ],
@@ -250,7 +253,7 @@
       "This branch predates three-way snapshots, so detailed change comparison is unavailable. Force merge only after manually reviewing the original.": [
         "このブランチは三方向スナップショット導入前に作成されたため、詳細な変更比較を利用できません。元の投稿を手動で確認した後にのみ強制マージしてください。"
       ],
-      "This branch references %d synced pattern(s). Editing a synced pattern is global in WordPress and is not isolated by the branch.": [
+      "This branch references %d synced pattern. Editing a synced pattern is global in WordPress and is not isolated by the branch.": [
         "このブランチは同期パターンを %d 件参照しています。同期パターンの編集は WordPress 全体に反映され、ブランチでは分離されません。"
       ],
       "This draft is isolated from the public original.": [

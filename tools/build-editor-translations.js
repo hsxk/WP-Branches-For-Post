@@ -26,6 +26,7 @@ function parsePo( content ) {
 	let msgid = null;
 	let msgstr = null;
 	let target = null;
+	// Index 0 is the only form needed: every shipped locale has nplurals=1.
 
 	function flush() {
 		if ( msgid && msgstr !== null ) {
@@ -44,6 +45,11 @@ function parsePo( content ) {
 		} else if ( line.startsWith( 'msgstr ' ) ) {
 			msgstr = parseQuoted( line.slice( 7 ) );
 			target = 'str';
+		} else if ( line.startsWith( 'msgstr[0] ' ) ) {
+			msgstr = parseQuoted( line.slice( 10 ) );
+			target = 'str';
+		} else if ( line.startsWith( 'msgid_plural ' ) || /^msgstr\[\d+\] /.test( line ) ) {
+			target = null;
 		} else if ( line.startsWith( '"' ) ) {
 			const part = parseQuoted( line );
 			if ( 'id' === target ) {
@@ -62,10 +68,16 @@ function parsePo( content ) {
 function sourceMessages() {
 	const source = fs.readFileSync( sourcePath, 'utf8' );
 	const ids = new Set();
-	const re = /\b__\(\s*'((?:\\'|[^'])*)'\s*,\s*'wp-branches-for-post'\s*\)/g;
-	let match;
-	while ( ( match = re.exec( source ) ) ) {
-		ids.add( match[ 1 ].replace( /\\'/g, "'" ).replace( /\\n/g, '\n' ) );
+	const patterns = [
+		/\b__\(\s*'((?:\\'|[^'])*)'\s*,\s*'wp-branches-for-post'\s*\)/g,
+		// _n() is keyed by its singular string.
+		/\b_n\(\s*'((?:\\'|[^'])*)'\s*,/g,
+	];
+	for ( const re of patterns ) {
+		let match;
+		while ( ( match = re.exec( source ) ) ) {
+			ids.add( match[ 1 ].replace( /\\'/g, "'" ).replace( /\\n/g, '\n' ) );
+		}
 	}
 	return [ ...ids ].sort();
 }

@@ -8,7 +8,7 @@ import {
 	useEffect,
 	useState,
 } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { registerPlugin } from '@wordpress/plugins';
 
 const el = createElement;
@@ -282,12 +282,12 @@ function BranchPanel() {
 				refreshWorkflow(),
 				refreshStatus(),
 			] );
-			let resultMessage = `${ __( 'Review status:', 'wp-branches-for-post' ) } ${ nextWorkflow.state || '' }`;
+			let resultMessage = `${ __( 'Review status:', 'wp-branches-for-post' ) } ${ nextWorkflow.state_label || '' }`;
 			if ( operation === 'schedule' ) {
 				resultMessage = `${ __( 'Scheduled (UTC):', 'wp-branches-for-post' ) } ${ nextWorkflow.scheduled_at_gmt || '' }`;
 			} else if ( operation === 'cancel' ) {
 				resultMessage = __(
-					'Cancel scheduled merge',
+					'Scheduled merge cancelled.',
 					'wp-branches-for-post'
 				);
 			}
@@ -896,8 +896,10 @@ function BranchPanel() {
 					{ status: 'warning', isDismissible: false },
 					sprintf(
 						/* translators: %d: number of synced patterns referenced by the branch. */
-						__(
-							'This branch references %d synced pattern(s). Editing a synced pattern is global in WordPress and is not isolated by the branch.',
+						_n(
+							'This branch references %d synced pattern. Editing a synced pattern is global in WordPress and is not isolated by the branch.',
+							'This branch references %d synced patterns. Editing a synced pattern is global in WordPress and is not isolated by the branch.',
+							status.synced_pattern_count,
 							'wp-branches-for-post'
 						),
 						status.synced_pattern_count
@@ -963,11 +965,7 @@ function BranchPanel() {
 							' ',
 							workflow.is_approved
 								? __( 'Ready', 'wp-branches-for-post' )
-								: workflow.state ||
-										__(
-											'No mergeable branch changes are currently detected.',
-											'wp-branches-for-post'
-										)
+								: workflow.state_label
 						),
 						workflow.scheduled_at_gmt &&
 							el(
@@ -998,7 +996,7 @@ function BranchPanel() {
 							el(
 								Notice,
 								{ status: 'warning', isDismissible: false },
-								workflow.schedule_error
+								workflow.schedule_error_message
 							),
 						workflow?.requires_approval &&
 							! workflow.is_approved &&
