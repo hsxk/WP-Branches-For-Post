@@ -30,9 +30,13 @@ final class Merge_Service {
 	private ?Workflow_Service $workflow = null;
 
 	/**
-	 * Inject the editorial policy used by every merge.
+	 * Replace the editorial policy consulted before every merge.
 	 *
-	 * @param Workflow_Service $workflow workflow.
+	 * The plugin bootstrap injects the same Workflow_Service instance that registers
+	 * the WordPress hooks.
+	 *
+	 * @param Workflow_Service $workflow Approval and scheduling policy.
+	 * @return void
 	 */
 	public function set_workflow( Workflow_Service $workflow ): void {
 		$this->workflow = $workflow;
@@ -111,6 +115,7 @@ final class Merge_Service {
 		 */
 		do_action( 'wbfp_before_merge', $branch_id, $original_id, $force );
 
+		// Hooked code may have edited either post, so validate everything again.
 		$validated = $this->validate_relationship( $branch_id, $original_id );
 		if ( is_wp_error( $validated ) ) {
 			return $validated;
@@ -153,6 +158,7 @@ final class Merge_Service {
 			}
 		}
 
+		// Snapshot the original before writing so any failure below can restore it.
 		$rollback        = Sync_Service::snapshot( $original_id );
 		$branch_snapshot = Sync_Service::snapshot( $branch_id );
 		if ( ! $rollback || ! $branch_snapshot ) {

@@ -165,6 +165,7 @@ final class Sync_Service {
 		$keys    = array_unique( array_merge( array_keys( $desired ), array_keys( $current ) ) );
 
 		foreach ( $keys as $key ) {
+			// Delete then re-add, because one key can hold several values.
 			delete_post_meta( $target_id, $key );
 			if ( ! isset( $desired[ $key ] ) ) {
 				continue;
@@ -524,11 +525,13 @@ final class Sync_Service {
 
 	/**
 	 * Attempt a lossless block-aware merge for simultaneous post_content edits.
+	 *
 	 * Only Gutenberg content with unambiguous top-level edit ranges qualifies.
 	 *
-	 * @param array<string,mixed> $base Original baseline.
-	 * @param array<string,mixed> $original Current original.
-	 * @param array<string,mixed> $branch Working branch.
+	 * @param array<string,mixed> $base     Baseline snapshot.
+	 * @param array<string,mixed> $original Current original snapshot.
+	 * @param array<string,mixed> $branch   Current branch snapshot.
+	 * @return string|null Merged content, or null when it must remain a conflict.
 	 */
 	private static function merged_block_content( array $base, array $original, array $branch ): ?string {
 		return Block_Merge::merge(

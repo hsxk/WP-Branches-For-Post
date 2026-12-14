@@ -163,9 +163,13 @@ final class Block_Merge {
 	}
 
 	/**
-	 * Nested synchronized patterns or template parts are also global content.
+	 * Determine whether a block, or any block nested inside it, points at shared content.
+	 *
+	 * Synced patterns and template parts are edited globally, so a document that
+	 * references one is never merged automatically.
 	 *
 	 * @param array $block Parsed Gutenberg block.
+	 * @return bool
 	 */
 	private static function has_shared_reference( array $block ): bool {
 		if ( in_array( $block['blockName'] ?? '', array( 'core/block', 'core/template-part' ), true ) ) {
@@ -180,10 +184,13 @@ final class Block_Merge {
 	}
 
 	/**
-	 * Reject variants that reorder any surviving baseline blocks.
+	 * Determine whether the surviving baseline blocks are still in their original order.
 	 *
-	 * @param array $base Base block hashes.
-	 * @param array $side Side block hashes.
+	 * New blocks that do not exist in the baseline are ignored.
+	 *
+	 * @param array $base Baseline block identities, in order.
+	 * @param array $side Block identities of the original or branch version.
+	 * @return bool False when any baseline block was moved.
 	 */
 	private static function preserves_base_order( array $base, array $side ): bool {
 		$positions = array_flip( $base );
@@ -201,9 +208,10 @@ final class Block_Merge {
 	}
 
 	/**
-	 * Hash a lossless top-level Gutenberg span.
+	 * Build the comparison token for one top-level block, including attached whitespace.
 	 *
-	 * @param array $block Lossless top-level span.
+	 * @param array $block Top-level span with a "raw" markup string.
+	 * @return string SHA-256 hash of the markup.
 	 */
 	private static function block_hash( array $block ): string {
 		return hash( 'sha256', $block['raw'] );
@@ -219,6 +227,7 @@ final class Block_Merge {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private static function edits( array $base, array $side, array $blocks ): array {
+		// $dp[i][j] is the longest common subsequence length of base[i..] and side[j..].
 		$n  = count( $base );
 		$m  = count( $side );
 		$dp = array_fill( 0, $n + 1, array_fill( 0, $m + 1, 0 ) );
@@ -246,6 +255,7 @@ final class Block_Merge {
 		}
 		$anchors[] = array( $n, $m );
 
+		// Everything between two anchors (unchanged blocks) is one edit.
 		$edits    = array();
 		$base_pos = 0;
 		$side_pos = 0;
@@ -266,10 +276,15 @@ final class Block_Merge {
 	}
 
 	/**
-	 * Treat simultaneous inserts and inserts on an edited boundary as conflicts.
+	 * Determine whether two edit ranges touch the same baseline blocks.
 	 *
-	 * @param array $a Original edit.
-	 * @param array $b Branch edit.
+	 * An edit with equal start and end is a pure insertion. Insertions at the same
+	 * position, or on the boundary of another edit, count as overlapping because
+	 * their relative order would be a guess.
+	 *
+	 * @param array $a Edit from the original, with "start" and "end" offsets.
+	 * @param array $b Edit from the branch, with "start" and "end" offsets.
+	 * @return bool
 	 */
 	private static function overlaps( array $a, array $b ): bool {
 		if ( $a['start'] === $a['end'] ) {
