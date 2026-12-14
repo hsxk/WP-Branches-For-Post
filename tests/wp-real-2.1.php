@@ -1388,6 +1388,58 @@ try {
 	wbfp_check( ! metadata_exists( 'post', $approval_original, \WP_Branches_For_Post\Workflow_Service::META_REVIEW_TOKEN ), 'Approval bookkeeping never leaks onto the original' );
 	wbfp_check( ! metadata_exists( 'post', $approval_original, \WP_Branches_For_Post\Workflow_Service::META_REQUEST_TOKEN ), 'Review request fingerprints are also excluded from the public post' );
 
+	// The person who requests a review is not independent, even if someone else created the branch.
+	$second_reviewer_id = wp_create_user( 'wbfp-second-' . wp_generate_password( 8, false, false ), wp_generate_password( 20 ), 'wbfp-second-' . wp_generate_password( 8, false, false ) . '@example.test' );
+	$created_users[]    = (int) $second_reviewer_id;
+	( new WP_User( (int) $second_reviewer_id ) )->set_role( 'editor' );
+	$requester_original = wbfp_make_post();
+	$requester_branch   = (int) $branches->create( $requester_original );
+	$created_posts[]    = $requester_branch;
+	wp_set_current_user( (int) $reviewer_id );
+	wp_update_post(
+		array(
+			'ID'           => $requester_branch,
+			'post_content' => 'Edited by someone other than the creator',
+		)
+	);
+	wbfp_check( true === $workflow->request_review( $requester_branch ), 'A non-creator can request review' );
+	wbfp_check( ! $workflow->can_review( $requester_branch ), 'The review requester is not offered approval' );
+	$requester_decision = $workflow->decide( $requester_branch, true );
+	wbfp_check( is_wp_error( $requester_decision ) && 'wbfp_review_denied' === $requester_decision->get_error_code(), 'The review requester cannot approve their own request' );
+	wp_set_current_user( (int) $second_reviewer_id );
+	wbfp_check( true === $workflow->decide( $requester_branch, true ), 'A third editor can approve the request' );
+	wbfp_check( $workflow->is_approved( $requester_branch ), 'Third-party approval is valid' );
+	update_post_meta( $requester_branch, \WP_Branches_For_Post\Workflow_Service::META_REVIEW_BY, (int) $reviewer_id );
+	wbfp_check( ! $workflow->is_approved( $requester_branch ), 'A stored self-approval by the requester is no longer honored' );
+	wp_set_current_user( $admin_id );
+
+	// Merge review must not reveal an attachment the current user cannot read.
+	$limited_id      = wp_create_user( 'wbfp-author-' . wp_generate_password( 8, false, false ), wp_generate_password( 20 ), 'wbfp-author-' . wp_generate_password( 8, false, false ) . '@example.test' );
+	$created_users[] = (int) $limited_id;
+	( new WP_User( (int) $limited_id ) )->set_role( 'author' );
+	$hidden_parent   = wbfp_make_post( array( 'post_status' => 'private' ) );
+	$hidden_image    = wbfp_make_post(
+		array(
+			'post_title'     => 'Confidential image title',
+			'post_status'    => 'inherit',
+			'post_type'      => 'attachment',
+			'post_parent'    => $hidden_parent,
+			'post_mime_type' => 'image/jpeg',
+		)
+	);
+	$author_original = wbfp_make_post( array( 'post_author' => (int) $limited_id ) );
+	wp_set_current_user( (int) $limited_id );
+	$author_branch   = (int) $branches->create( $author_original );
+	$created_posts[] = $author_branch;
+	update_post_meta( $author_branch, '_thumbnail_id', $hidden_image );
+	$image_request = new WP_REST_Request( 'GET', '/wbfp/v1/posts/' . $author_branch . '/status' );
+	$image_request->set_param( 'id', $author_branch );
+	$image_review = $rest->status( $image_request )->get_data()['review_values']['meta._thumbnail_id'];
+	wbfp_check( '#' . $hidden_image === $image_review['branch'] && '' === $image_review['branch_preview_url'], 'Unreadable featured image is shown only by ID' );
+	wp_set_current_user( $admin_id );
+	$image_review = $rest->status( $image_request )->get_data()['review_values']['meta._thumbnail_id'];
+	wbfp_check( str_contains( $image_review['branch'], 'Confidential image title' ), 'Users who can read the attachment still see its title' );
+
 	// 2.3: reviewers approve an exact conflict-resolution proposal, not just
 	// the underlying document. No actor may substitute unreviewed choices.
 	$reviewed_original = wbfp_make_post();
