@@ -265,7 +265,7 @@ final class Workflow_Service {
 		update_post_meta( $branch_id, self::META_STATE, $approve ? 'approved' : 'rejected' );
 		update_post_meta( $branch_id, self::META_REVIEW_BY, get_current_user_id() );
 		update_post_meta( $branch_id, self::META_REVIEWED_AT, current_time( 'mysql', true ) );
-		update_post_meta( $branch_id, self::META_REVIEW_NOTE, wp_html_excerpt( sanitize_textarea_field( $note ), 2000, '' ) );
+		update_post_meta( $branch_id, self::META_REVIEW_NOTE, wp_slash( wp_html_excerpt( sanitize_textarea_field( $note ), 2000, '' ) ) );
 		return true;
 	}
 

@@ -1568,6 +1568,36 @@ try {
 	wbfp_check( false === wp_next_scheduled( \WP_Branches_For_Post\Workflow_Service::CRON_HOOK, array( $discard_branch, $discard_event_id ) ), 'Discard cancels its pending cron event' );
 
 
+	// Backslashes must survive the metadata round trip (post meta is unslashed on save).
+	$slash_content  = '<!-- wp:paragraph {"className":"a\u0026b"} --><p class="a&amp;b">C:\Users\demo \\ done</p><!-- /wp:paragraph -->';
+	$slash_original = wbfp_make_post( wp_slash( array( 'post_content' => $slash_content ) ) );
+	wbfp_check( get_post( $slash_original )->post_content === $slash_content, 'Fixture content with backslashes is stored verbatim' );
+	$slash_branch = $branches->create( $slash_original );
+	wbfp_check( ! is_wp_error( $slash_branch ), 'Create a branch for content containing backslashes' );
+	$slash_branch    = (int) $slash_branch;
+	$created_posts[] = $slash_branch;
+	wbfp_check( get_post( $slash_branch )->post_content === $slash_content, 'Branch content keeps every backslash' );
+	wbfp_check( $slash_content === $branches->get_base_snapshot( $slash_branch )['merge']['post']['post_content'], 'Stored baseline snapshot keeps every backslash' );
+	wp_update_post(
+		wp_slash(
+			array(
+				'ID'         => $slash_original,
+				'post_title' => 'Newer original title \ kept',
+			)
+		)
+	);
+	wbfp_check( ! is_wp_error( $branches->rebase( $slash_branch ) ), 'Rebase a branch whose content contains backslashes' );
+	$slash_edited = str_replace( 'done', 'edited \n literal', $slash_content );
+	wp_update_post(
+		wp_slash(
+			array(
+				'ID'           => $slash_branch,
+				'post_content' => $slash_edited,
+			)
+		)
+	);
+	wbfp_check( ! is_wp_error( $merges->merge( $slash_branch ) ), 'Merge a branch whose content contains backslashes' );
+	wbfp_check( get_post( $slash_original )->post_content === $slash_edited, 'Merged original keeps every backslash' );
 
 	echo "\nREAL WordPress RESULT: {$GLOBALS['wbfp_checks']} / {$GLOBALS['wbfp_checks']} checks passed.\n";
 } finally {

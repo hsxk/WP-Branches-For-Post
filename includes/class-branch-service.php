@@ -555,7 +555,9 @@ final class Branch_Service {
 			);
 		}
 
-		update_post_meta( $branch_id, self::META_BASE_SNAPSHOT, $snapshot );
+		// update_post_meta() unslashes its value, so slash first or any backslash
+		// in the content is lost and the verification below fails.
+		update_post_meta( $branch_id, self::META_BASE_SNAPSHOT, wp_slash( $snapshot ) );
 		update_post_meta( $branch_id, self::META_BASE_HASH, $base_hash );
 		update_post_meta( $branch_id, self::META_BASE_MODIFIED_GMT, $original ? $original->post_modified_gmt : '' );
 
@@ -620,7 +622,7 @@ final class Branch_Service {
 	private function restore_baseline_metadata( int $branch_id, array $state ): bool {
 		foreach ( $state as $key => $entry ) {
 			if ( ! empty( $entry['exists'] ) ) {
-				update_post_meta( $branch_id, $key, $entry['value'] );
+				update_post_meta( $branch_id, $key, wp_slash( $entry['value'] ) );
 			} else {
 				delete_post_meta( $branch_id, $key );
 			}
