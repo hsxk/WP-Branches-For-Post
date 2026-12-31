@@ -11,7 +11,7 @@
 
 WP Branches For Post lets editors create an isolated working branch from an existing WordPress post, page, or supported custom post type, edit without changing the public original, review the difference against a saved baseline, and merge safely when the work is ready.
 
-Version **2.3.4** is a maintenance update of the editor dependencies and build tooling.
+Version **2.3.5** fixes backslash handling across branch/merge flows, tightens independent approval and attachment readability checks, updates translations, and verifies WordPress 7.2 compatibility.
 
 <p align="center">
   <img src=".wordpress-org/screenshot-3.png" alt="WP Branches For Post three-way merge review" width="920">
@@ -110,7 +110,7 @@ The 2.1.1 release extends the 2.1.0 validation baseline and has passed the follo
 | Real WordPress service/integration suite | **130 / 130 checks** |
 | Real Chromium + Gutenberg E2E | **42 / 42 checks** |
 | Semantic UI/tutorial coverage | **35 / 35 cases** |
-| WordPress compatibility | **6.6 + 7.1.3 (PHP 8.2/8.3/8.4)** |
+| WordPress compatibility | **6.6 + 7.1.3 + 7.2 (PHP 8.2/8.3/8.4)** |
 | PHP compatibility | **8.2 / 8.3 / 8.4** |
 | Static quality | PHP syntax, WordPress Coding Standards, JS lint, CSS lint |
 | Build integrity | deterministic editor build + committed-build verification |
@@ -194,7 +194,7 @@ The repository also contains real-WordPress and browser suites used by GitHub Ac
 
 | Path | Purpose |
 | --- | --- |
-| `includes/` | branch, sync, merge, REST, plugin, and admin services |
+| `includes/` | branch, sync, block-merge, merge, workflow, REST, plugin, and admin services |
 | `src/` | Block Editor integration source |
 | `build/` | committed production editor bundle |
 | `languages/` | POT/PO/MO and editor translation artifacts |

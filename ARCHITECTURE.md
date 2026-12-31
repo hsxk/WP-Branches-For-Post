@@ -1,6 +1,6 @@
 # Architecture
 
-WP Branches For Post 2.1 separates WordPress integration from branch, synchronization, review, and merge logic. Privileged mutations are concentrated in service classes so the safety boundaries can be audited and tested independently from the editor UI.
+WP Branches For Post separates WordPress integration from branch, synchronization, block-merge, review, workflow, and merge logic. Privileged mutations are concentrated in service classes so the safety boundaries can be audited and tested independently from the editor UI.
 
 ## Entry point
 
@@ -12,7 +12,7 @@ Defines plugin metadata and constants, loads service classes, and boots the plug
 
 `includes/class-plugin.php`
 
-Creates the branch, merge, REST, and admin services and registers WordPress hooks.
+Creates the branch, merge, workflow, REST, and admin services and registers WordPress hooks.
 
 ## Branch lifecycle
 
@@ -83,7 +83,19 @@ The 2.1 comparison uses:
 - informational identity changes
 - whether a safe rebase is available
 
-`Sync_Service::merged_snapshot()` starts from the current original and overlays branch-changed paths. This preserves newer original-only work. On an explicitly forced conflict, the branch value wins only for paths changed by the branch.
+`Sync_Service::merged_snapshot()` starts from the current original and overlays branch-changed paths. This preserves newer original-only work. On an explicitly forced conflict, the branch value wins only for paths changed by the branch. When explicit per-field `$resolutions` are supplied instead of a force merge, each supported conflicting path resolves according to the reviewed choice.
+
+## Conservative block-level merge
+
+`includes/class-block-merge.php`
+
+`Block_Merge::merge()` is a conservative conflict-reduction layer for Gutenberg `post_content` when both the original and branch edited the document:
+
+- parses and losslessly round-trips top-level blocks (`parse_blocks()` / `serialize_blocks()`) within strict size and block-count bounds;
+- refuses auto-merge on freeform non-whitespace markup, repeated block identities, reordered baseline blocks, overlapping edit ranges, or shared references (`core/block` synced patterns and `core/template-part`);
+- computes minimal changed ranges via longest-common-subsequence anchors and merges only disjoint edits, verifying lossless serialization of the result before returning.
+
+Any unsupported or ambiguous case returns `null` so the field stays a normal conflict.
 
 ## Update branch from original
 
@@ -103,15 +115,15 @@ A refresh is available only when original changes do not conflict with branch ch
 
 `includes/class-merge-service.php`
 
-### Normal/force merge flow
+### Normal/force/resolved merge flow
 
 1. Validate that the branch is active and still points to an existing original of the same post type.
-2. Verify edit capabilities.
+2. Verify edit capabilities and evaluate `Workflow_Service::merge_gate()` (approval gate when enabled).
 3. Analyze the current three-way state.
-4. Block unresolved hard conflicts for a normal merge.
+4. Block unresolved hard conflicts for a normal merge (and reject combining `force` with explicit `$resolutions`).
 5. Run `wbfp_before_merge`.
-6. Re-fetch the relationship and re-run analysis.
-7. Build the three-way target.
+6. Re-fetch the relationship, re-check the workflow gate, and re-run analysis.
+7. Build the three-way target (applying `$resolutions` or `force` when authorized).
 8. Capture fresh original/branch snapshots immediately before writes.
 9. Compare those snapshots with the reviewed analysis; abort if either changed.
 10. Apply post fields, metadata, and taxonomy state through WordPress APIs.
@@ -120,7 +132,17 @@ A refresh is available only when original changes do not conflict with branch ch
 13. If Trash fails, restore the pre-merge original and keep the branch active.
 14. Record merge audit metadata and fire `wbfp_after_merge`.
 
-A force merge bypasses conflict blocking only. It does not bypass freshness, capability, relationship, post-type, or rollback checks.
+A force merge bypasses conflict blocking only. It does not bypass freshness, capability, workflow approval, relationship, post-type, or rollback checks.
+
+## Editorial workflow and scheduled merges
+
+`includes/class-workflow-service.php`
+
+Manages optional team approval and fail-closed scheduled merges, keeping all workflow metadata on the working branch draft rather than the public original:
+
+- **Independent approval gate:** controlled by the `wbfp_require_approval` option/filter (off by default). An editor submits a branch for review, binding the request to the branch's current state token (`Workflow_Service::state_token()`). A different authorized user (never the requester) can approve or request changes; any content, baseline, or permission change automatically invalidates the approval.
+- **Scheduled merges:** authorized users can schedule a merge for a future site-local time via WP-Cron (`wbfp_run_scheduled_merge`). Before executing, the cron handler re-verifies the queued event ID, due time, capabilities, approval gate, and exact state token, and never force-merges or overwrites a changed state.
+- **Admin & REST surfaces:** exposes **Tools → Branch Workflow** (a permission-filtered review queue), admin-bar and post-list shortcuts, and workflow REST routes under `wbfp/v1`.
 
 ## Reviewed-state token
 
