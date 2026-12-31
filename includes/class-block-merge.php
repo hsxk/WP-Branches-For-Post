@@ -17,6 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Block_Merge {
 	/**
+	 * Maximum container nesting depth allowed for recursive block merging.
+	 */
+	private const MAX_DEPTH = 4;
+
+	/**
 	 * Return merged content only when both sides' edits are unambiguous.
 	 *
 	 * @param string $base Content at branch creation.
@@ -37,6 +42,27 @@ final class Block_Merge {
 			return null;
 		}
 
+		$output = self::merge_block_lists( $base_blocks, $original_blocks, $branch_blocks, 0 );
+		if ( null === $output ) {
+			return null;
+		}
+
+		$merged = implode( '', array_column( $output, 'raw' ) );
+		// Postconditions: the new result must still parse and serialize losslessly.
+		return null === self::blocks( $merged ) ? null : $merged;
+	}
+
+	/**
+	 * Merge two lists of sibling block spans against a common baseline.
+	 *
+	 * @param array<int,array<string,mixed>> $base_blocks     Baseline block spans.
+	 * @param array<int,array<string,mixed>> $original_blocks Current original block spans.
+	 * @param array<int,array<string,mixed>> $branch_blocks   Current branch block spans.
+	 * @param int                            $depth           Current container recursion depth.
+	 *
+	 * @return array<int,array<string,mixed>>|null
+	 */
+	private static function merge_block_lists( array $base_blocks, array $original_blocks, array $branch_blocks, int $depth ): ?array {
 		$base_keys      = array_map( array( __CLASS__, 'block_hash' ), $base_blocks );
 		$original_keys  = array_map( array( __CLASS__, 'block_hash' ), $original_blocks );
 		$branch_keys    = array_map( array( __CLASS__, 'block_hash' ), $branch_blocks );
@@ -61,19 +87,48 @@ final class Block_Merge {
 		$edits          = $original_edits;
 
 		foreach ( $branch_edits as $incoming ) {
-			$duplicate = false;
-			foreach ( $original_edits as $existing ) {
+			$duplicate         = false;
+			$overlapping_index = null;
+			foreach ( $edits as $index => $existing ) {
 				if ( $existing['start'] === $incoming['start'] && $existing['end'] === $incoming['end'] && $existing['tokens'] === $incoming['tokens'] ) {
 					$duplicate = true;
 					break;
 				}
 				if ( self::overlaps( $existing, $incoming ) ) {
-					return null;
+					if ( null !== $overlapping_index ) {
+						return null;
+					}
+					$overlapping_index = $index;
 				}
 			}
-			if ( ! $duplicate ) {
-				$edits[] = $incoming;
+			if ( $duplicate ) {
+				continue;
 			}
+			if ( null !== $overlapping_index ) {
+				$existing = $edits[ $overlapping_index ];
+				if (
+					$existing['start'] !== $incoming['start']
+					|| $existing['end'] !== $incoming['end']
+					|| 1 !== ( $existing['end'] - $existing['start'] )
+					|| 1 !== count( $existing['replacement'] )
+					|| 1 !== count( $incoming['replacement'] )
+				) {
+					return null;
+				}
+				$merged_container = self::merge_container_block(
+					$base_blocks[ $existing['start'] ],
+					$existing['replacement'][0],
+					$incoming['replacement'][0],
+					$depth + 1
+				);
+				if ( null === $merged_container ) {
+					return null;
+				}
+				$edits[ $overlapping_index ]['replacement'] = array( $merged_container );
+				$edits[ $overlapping_index ]['tokens']      = array( self::block_hash( $merged_container ) );
+				continue;
+			}
+			$edits[] = $incoming;
 		}
 
 		usort(
@@ -99,9 +154,161 @@ final class Block_Merge {
 			$output[] = $block;
 		}
 
-		$merged = implode( '', array_column( $output, 'raw' ) );
-		// Postconditions: the new result must still parse and serialize losslessly.
-		return null === self::blocks( $merged ) ? null : $merged;
+		return $output;
+	}
+
+	/**
+	 * Recursively merge two edits to the same container block when its outer
+	 * wrapper markup and attributes are unchanged.
+	 *
+	 * @param array<string,mixed> $base_seg   Baseline block span.
+	 * @param array<string,mixed> $orig_seg   Original block span.
+	 * @param array<string,mixed> $branch_seg Branch block span.
+	 * @param int                 $depth      Recursion depth.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private static function merge_container_block( array $base_seg, array $orig_seg, array $branch_seg, int $depth ): ?array {
+		if ( $depth > self::MAX_DEPTH ) {
+			return null;
+		}
+		if (
+			$base_seg['prefix'] !== $orig_seg['prefix']
+			|| $base_seg['prefix'] !== $branch_seg['prefix']
+			|| $base_seg['suffix'] !== $orig_seg['suffix']
+			|| $base_seg['suffix'] !== $branch_seg['suffix']
+		) {
+			return null;
+		}
+
+		$base_parts   = self::decompose_container( $base_seg['block'] );
+		$orig_parts   = self::decompose_container( $orig_seg['block'] );
+		$branch_parts = self::decompose_container( $branch_seg['block'] );
+		if ( null === $base_parts || null === $orig_parts || null === $branch_parts ) {
+			return null;
+		}
+
+		if (
+			$base_parts['name'] !== $orig_parts['name']
+			|| $base_parts['name'] !== $branch_parts['name']
+			|| $base_parts['attrs'] !== $orig_parts['attrs']
+			|| $base_parts['attrs'] !== $branch_parts['attrs']
+			|| $base_parts['open'] !== $orig_parts['open']
+			|| $base_parts['open'] !== $branch_parts['open']
+			|| $base_parts['close'] !== $orig_parts['close']
+			|| $base_parts['close'] !== $branch_parts['close']
+		) {
+			return null;
+		}
+
+		$child_base   = self::blocks( $base_parts['inner'], true );
+		$child_orig   = self::blocks( $orig_parts['inner'], true );
+		$child_branch = self::blocks( $branch_parts['inner'], true );
+		if ( null === $child_base || null === $child_orig || null === $child_branch ) {
+			return null;
+		}
+
+		$merged_children = self::merge_block_lists( $child_base, $child_orig, $child_branch, $depth );
+		if ( null === $merged_children ) {
+			return null;
+		}
+
+		$merged_inner = implode( '', array_column( $merged_children, 'raw' ) );
+		$parsed_inner = parse_blocks( $merged_inner );
+		if ( ! is_array( $parsed_inner ) || serialize_blocks( $parsed_inner ) !== $merged_inner ) {
+			return null;
+		}
+
+		$inner_blocks  = array();
+		$inner_content = array( $base_parts['open'] );
+		foreach ( $parsed_inner as $child ) {
+			if ( ! is_array( $child ) ) {
+				return null;
+			}
+			if ( empty( $child['blockName'] ) ) {
+				$chunk = serialize_block( $child );
+				if ( 1 !== preg_match( '/^\s*$/u', $chunk ) ) {
+					return null;
+				}
+				$inner_content[] = $chunk;
+				continue;
+			}
+			$inner_blocks[]  = $child;
+			$inner_content[] = null;
+		}
+		$inner_content[] = $base_parts['close'];
+
+		$merged_block = array(
+			'blockName'    => $base_parts['name'],
+			'attrs'        => $base_parts['attrs'],
+			'innerBlocks'  => $inner_blocks,
+			'innerHTML'    => $base_parts['open'] . $base_parts['close'],
+			'innerContent' => $inner_content,
+		);
+		$serialized   = serialize_block( $merged_block );
+		$reparsed     = parse_blocks( $serialized );
+		if ( ! is_array( $reparsed ) || 1 !== count( $reparsed ) || serialize_blocks( $reparsed ) !== $serialized ) {
+			return null;
+		}
+
+		return array(
+			'identity' => hash( 'sha256', $serialized ),
+			'raw'      => $base_seg['prefix'] . $serialized . $base_seg['suffix'],
+			'prefix'   => $base_seg['prefix'],
+			'suffix'   => $base_seg['suffix'],
+			'block'    => $reparsed[0],
+		);
+	}
+
+	/**
+	 * Decompose a container block into its outer wrapper and lossless inner markup.
+	 *
+	 * @param array<string,mixed> $block Parsed Gutenberg block.
+	 * @return array{name:string,attrs:array<string,mixed>,open:string,close:string,inner:string}|null
+	 */
+	private static function decompose_container( array $block ): ?array {
+		$name          = $block['blockName'] ?? '';
+		$inner_blocks  = $block['innerBlocks'] ?? array();
+		$inner_content = $block['innerContent'] ?? array();
+		if ( '' === $name || empty( $inner_blocks ) || ! is_array( $inner_content ) || count( $inner_content ) < 3 ) {
+			return null;
+		}
+
+		$open  = $inner_content[0];
+		$close = $inner_content[ count( $inner_content ) - 1 ];
+		if ( ! is_string( $open ) || ! is_string( $close ) ) {
+			return null;
+		}
+
+		$inner      = '';
+		$child_pos  = 0;
+		$last_index = count( $inner_content ) - 1;
+		for ( $i = 1; $i < $last_index; ++$i ) {
+			$part = $inner_content[ $i ];
+			if ( null === $part ) {
+				if ( ! isset( $inner_blocks[ $child_pos ] ) ) {
+					return null;
+				}
+				$inner .= serialize_block( $inner_blocks[ $child_pos ] );
+				++$child_pos;
+				continue;
+			}
+			if ( ! is_string( $part ) || 1 !== preg_match( '/^\s*$/u', $part ) ) {
+				return null;
+			}
+			$inner .= $part;
+		}
+		if ( count( $inner_blocks ) !== $child_pos ) {
+			return null;
+		}
+
+		return array(
+			'name'  => $name,
+			'attrs' => is_array( $block['attrs'] ?? null ) ? $block['attrs'] : array(),
+			'open'  => $open,
+			'close' => $close,
+			'inner' => $inner,
+		);
 	}
 
 	/**
@@ -110,11 +317,12 @@ final class Block_Merge {
 	 * neighboring block instead of treating ordinary newlines as conflicts.
 	 * Non-whitespace freeform markup still fails closed.
 	 *
-	 * @param string $content Saved Gutenberg markup.
+	 * @param string $content        Saved Gutenberg markup.
+	 * @param bool   $allow_singleton Whether a single block span is permitted (used for container recursion).
 	 *
-	 * @return array<int,array{identity:string,raw:string}>|null
+	 * @return array<int,array<string,mixed>>|null
 	 */
-	private static function blocks( string $content ): ?array {
+	private static function blocks( string $content, bool $allow_singleton = false ): ?array {
 		if ( strlen( $content ) > 400000 ) {
 			return null;
 		}
@@ -137,7 +345,8 @@ final class Block_Merge {
 				if ( $segments ) {
 					$index = count( $segments ) - 1;
 
-					$segments[ $index ]['raw'] .= $raw;
+					$segments[ $index ]['raw']    .= $raw;
+					$segments[ $index ]['suffix'] .= $raw;
 				} else {
 					$prefix .= $raw;
 				}
@@ -149,11 +358,18 @@ final class Block_Merge {
 			$segments[] = array(
 				'identity' => hash( 'sha256', $raw ),
 				'raw'      => $prefix . $raw,
+				'prefix'   => $prefix,
+				'suffix'   => '',
+				'block'    => $block,
 			);
 
 			$prefix = '';
 		}
-		if ( count( $segments ) < 2 || count( $segments ) > 128 ) {
+		$min_segments = $allow_singleton ? 1 : 2;
+		if ( 1 === count( $segments ) && ! empty( $segments[0]['block']['innerBlocks'] ) ) {
+			$min_segments = 1;
+		}
+		if ( count( $segments ) < $min_segments || count( $segments ) > 128 ) {
 			return null;
 		}
 		if ( implode( '', array_column( $segments, 'raw' ) ) !== $content ) {
