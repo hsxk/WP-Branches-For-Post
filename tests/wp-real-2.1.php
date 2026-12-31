@@ -1128,6 +1128,28 @@ try {
 	$duplicate_base = serialize_blocks( parse_blocks( implode( "\n\n", array( $parts[0], $parts[0], $parts[2] ) ) ) );
 	wbfp_check( null === \WP_Branches_For_Post\Block_Merge::merge( $duplicate_base, str_replace( 'Alpha unique', 'Public alpha', $duplicate_base ), str_replace( 'Charlie unique', 'Branch charlie', $duplicate_base ) ), 'Ambiguous repeated block identities refuse auto-merge' );
 
+	$group_base        = serialize_blocks( parse_blocks( "<!-- wp:group {\"layout\":{\"type\":\"constrained\"}} -->\n<div class=\"wp-block-group\">" . implode( "\n\n", array( $parts[0], $parts[1], $parts[2] ) ) . "</div>\n<!-- /wp:group -->" ) );
+	$group_orig        = str_replace( 'Alpha unique', 'Alpha public inside group', $group_base );
+	$group_branch      = str_replace( 'Charlie unique', 'Charlie branch inside group', $group_base );
+	$group_merged      = \WP_Branches_For_Post\Block_Merge::merge( $group_base, $group_orig, $group_branch );
+	wbfp_check( is_string( $group_merged ) && str_contains( $group_merged, 'Alpha public inside group' ) && str_contains( $group_merged, 'Charlie branch inside group' ), 'Independent edits inside the same core/group container auto-merge' );
+	wbfp_check( null === \WP_Branches_For_Post\Block_Merge::merge( $group_base, $group_orig, str_replace( 'Alpha unique', 'Alpha conflicting inside group', $group_base ) ), 'Overlapping edits inside the same core/group container remain conflicts' );
+	$group_attr_change = str_replace( '{"layout":{"type":"constrained"}}', '{"layout":{"type":"default"}}', $group_base );
+	wbfp_check( null === \WP_Branches_For_Post\Block_Merge::merge( $group_base, $group_attr_change, $group_branch ), 'Container attribute changes alongside inner edits remain conflicts' );
+	$columns_base      = serialize_blocks(
+		parse_blocks(
+			"<!-- wp:columns -->\n<div class=\"wp-block-columns\"><!-- wp:column -->\n<div class=\"wp-block-column\">" . $parts[0] . "\n\n" . $parts[1] . "</div>\n<!-- /wp:column -->\n\n<!-- wp:column -->\n<div class=\"wp-block-column\">" . $parts[2] . "\n\n" . $parts[3] . "</div>\n<!-- /wp:column --></div>\n<!-- /wp:columns -->"
+		)
+	);
+	$columns_merged    = \WP_Branches_For_Post\Block_Merge::merge(
+		$columns_base,
+		str_replace( 'Alpha unique', 'Column one public', $columns_base ),
+		str_replace( 'Delta unique', 'Column two branch', $columns_base )
+	);
+	wbfp_check( is_string( $columns_merged ) && str_contains( $columns_merged, 'Column one public' ) && str_contains( $columns_merged, 'Column two branch' ), 'Independent edits across nested core/columns auto-merge' );
+	$synced_group_base = serialize_blocks( parse_blocks( "<!-- wp:group -->\n<div class=\"wp-block-group\">" . $parts[0] . "\n\n<!-- wp:block {\"ref\":42} /-->\n\n" . $parts[2] . "</div>\n<!-- /wp:group -->" ) );
+	wbfp_check( null === \WP_Branches_For_Post\Block_Merge::merge( $synced_group_base, str_replace( 'Alpha unique', 'Alpha public', $synced_group_base ), str_replace( 'Charlie unique', 'Charlie branch', $synced_group_base ) ), 'Container with nested synced pattern still refuses auto-merge' );
+
 	$block_original_id = wbfp_make_post( array( 'post_content' => $block_base ) );
 	$block_branch_id   = $branches->create( $block_original_id );
 	wbfp_check( ! is_wp_error( $block_branch_id ), 'Create a branch for block-aware merge integration' );
@@ -1318,6 +1340,14 @@ try {
 	$approval_branch = (int) $approval_branch;
 	$created_posts[] = $approval_branch;
 	$workflow        = new \WP_Branches_For_Post\Workflow_Service( $branches, $merges );
+	$workflow_hooks  = array();
+	$hook_recorders  = array();
+	foreach ( array( 'wbfp_workflow_review_requested', 'wbfp_workflow_approved', 'wbfp_workflow_changes_requested', 'wbfp_workflow_scheduled', 'wbfp_scheduled_merge_failed' ) as $hook_name ) {
+		$hook_recorders[ $hook_name ] = static function () use ( &$workflow_hooks, $hook_name ) {
+			$workflow_hooks[ $hook_name ][] = func_get_args();
+		};
+		add_action( $hook_name, $hook_recorders[ $hook_name ], 10, 4 );
+	}
 	$empty_review    = $workflow->request_review( $approval_branch );
 	wbfp_check( is_wp_error( $empty_review ) && 'wbfp_review_no_changes' === $empty_review->get_error_code(), 'Unmodified branches cannot create pointless approval requests' );
 	wp_update_post(
@@ -1599,6 +1629,14 @@ try {
 	update_post_meta( $fresh_branch, \WP_Branches_For_Post\Workflow_Service::META_SCHEDULE_AT, gmdate( 'Y-m-d H:i:s', time() - 1 ) );
 	$workflow->execute_schedule( $fresh_branch, (string) get_post_meta( $fresh_branch, \WP_Branches_For_Post\Workflow_Service::META_SCHEDULE_EVENT_ID, true ) );
 	wbfp_check( 'trash' === get_post_status( $fresh_branch ) && 'Approved cron merge content' === get_post( $fresh_original )->post_content, 'Authorized cron execution merges the approved snapshot' );
+	wbfp_check( ! empty( $workflow_hooks['wbfp_workflow_review_requested'] ), 'Workflow review-requested action hook fires' );
+	wbfp_check( ! empty( $workflow_hooks['wbfp_workflow_approved'] ), 'Workflow approved action hook fires' );
+	wbfp_check( ! empty( $workflow_hooks['wbfp_workflow_changes_requested'] ), 'Workflow changes-requested action hook fires' );
+	wbfp_check( ! empty( $workflow_hooks['wbfp_workflow_scheduled'] ), 'Workflow scheduled action hook fires' );
+	wbfp_check( ! empty( $workflow_hooks['wbfp_scheduled_merge_failed'] ), 'Scheduled merge failure action hook fires' );
+	foreach ( $hook_recorders as $hook_name => $hook_cb ) {
+		remove_action( $hook_name, $hook_cb, 10 );
+	}
 	remove_filter( 'wbfp_require_approval', $require_approval, 10 );
 	// Non-approval sites should still reject empty scheduled merges.
 	$empty_original = wbfp_make_post();

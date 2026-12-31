@@ -243,6 +243,16 @@ final class Workflow_Service {
 		update_post_meta( $branch_id, self::META_REQUESTED_AT, current_time( 'mysql', true ) );
 		update_post_meta( $branch_id, self::META_REQUEST_TOKEN, $token );
 		update_post_meta( $branch_id, self::META_REVIEW_NOTE, '' );
+
+		/**
+		 * Fires after a branch is submitted for editorial review.
+		 *
+		 * @param int                  $branch_id   Branch post ID.
+		 * @param int                  $original_id Original post ID.
+		 * @param int                  $user_id     User ID who requested review.
+		 * @param array<string,string> $resolutions Proposed conflict resolutions, if any.
+		 */
+		do_action( 'wbfp_workflow_review_requested', $branch_id, $this->branches->get_original_id( $branch_id ), get_current_user_id(), $resolutions );
 		return true;
 	}
 
@@ -287,10 +297,35 @@ final class Workflow_Service {
 			delete_post_meta( $branch_id, self::META_APPROVED_RESOLUTION_HASH );
 			$this->cancel_event( $branch_id );
 		}
+		$sanitized_note = wp_html_excerpt( sanitize_textarea_field( $note ), 2000, '' );
 		update_post_meta( $branch_id, self::META_STATE, $approve ? 'approved' : 'rejected' );
 		update_post_meta( $branch_id, self::META_REVIEW_BY, get_current_user_id() );
 		update_post_meta( $branch_id, self::META_REVIEWED_AT, current_time( 'mysql', true ) );
-		update_post_meta( $branch_id, self::META_REVIEW_NOTE, wp_slash( wp_html_excerpt( sanitize_textarea_field( $note ), 2000, '' ) ) );
+		update_post_meta( $branch_id, self::META_REVIEW_NOTE, wp_slash( $sanitized_note ) );
+
+		$original_id = $this->branches->get_original_id( $branch_id );
+		$reviewer_id = get_current_user_id();
+		if ( $approve ) {
+			/**
+			 * Fires after an editorial reviewer approves a branch.
+			 *
+			 * @param int    $branch_id   Branch post ID.
+			 * @param int    $original_id Original post ID.
+			 * @param int    $reviewer_id Reviewer user ID.
+			 * @param string $note        Optional review feedback.
+			 */
+			do_action( 'wbfp_workflow_approved', $branch_id, $original_id, $reviewer_id, $sanitized_note );
+		} else {
+			/**
+			 * Fires after an editorial reviewer requests changes on a branch.
+			 *
+			 * @param int    $branch_id   Branch post ID.
+			 * @param int    $original_id Original post ID.
+			 * @param int    $reviewer_id Reviewer user ID.
+			 * @param string $note        Optional review feedback.
+			 */
+			do_action( 'wbfp_workflow_changes_requested', $branch_id, $original_id, $reviewer_id, $sanitized_note );
+		}
 		return true;
 	}
 
@@ -370,6 +405,16 @@ final class Workflow_Service {
 		update_post_meta( $branch_id, self::META_SCHEDULE_TOKEN, $token );
 		update_post_meta( $branch_id, self::META_SCHEDULE_EVENT_ID, $event_id );
 		delete_post_meta( $branch_id, self::META_SCHEDULE_ERROR );
+
+		/**
+		 * Fires after a branch merge is scheduled through WP-Cron.
+		 *
+		 * @param int $branch_id   Branch post ID.
+		 * @param int $original_id Original post ID.
+		 * @param int $timestamp   Scheduled Unix timestamp (UTC).
+		 * @param int $user_id     User ID who scheduled the merge.
+		 */
+		do_action( 'wbfp_workflow_scheduled', $branch_id, $original_id, $timestamp, get_current_user_id() );
 		return true;
 	}
 
@@ -429,6 +474,17 @@ final class Workflow_Service {
 			}
 			// Only completed/failed jobs clear their scheduled state.
 			$this->cancel_event( $branch_id );
+			if ( '' !== $error ) {
+				/**
+				 * Fires when a scheduled branch merge fails closed without merging.
+				 *
+				 * @param int    $branch_id   Branch post ID.
+				 * @param int    $original_id Original post ID.
+				 * @param string $error       Machine-readable error code.
+				 * @param int    $actor       User ID who scheduled the merge.
+				 */
+				do_action( 'wbfp_scheduled_merge_failed', $branch_id, $this->branches->get_original_id( $branch_id ), $error, $actor );
+			}
 		} finally {
 			wp_set_current_user( $prior );
 		}
