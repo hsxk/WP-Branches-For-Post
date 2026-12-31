@@ -4,7 +4,7 @@ Tags: post branch, editorial workflow, staging, revision, gutenberg
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.3.5
+Stable tag: 2.3.6
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -282,6 +282,12 @@ The Block Editor source is in `src/index.js` and is built with `@wordpress/scrip
 Human-readable source code and build tooling are maintained at https://github.com/hsxk/WP-Branches-For-Post/.
 
 == Changelog ==
+
+= 2.3.6 =
+* Added conservative recursive block-level auto-merging for container blocks (such as Group and Columns) when outer attributes and wrapper markup are unchanged.
+* Added workflow lifecycle action hooks (`wbfp_workflow_review_requested`, `wbfp_workflow_approved`, `wbfp_workflow_changes_requested`, `wbfp_workflow_scheduled`, and `wbfp_scheduled_merge_failed`).
+* Updated WordPress JavaScript dependencies and remediated high-severity development dependency advisories.
+* Synced README and architecture documentation with the current implementation.
 
 = 2.3.5 =
 * Fixed branch creation, rebase, merge and review notes when post content or notes contain backslashes.
