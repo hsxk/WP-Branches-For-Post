@@ -11,7 +11,7 @@
 
 WP Branches For Post lets editors create an isolated working branch from an existing WordPress post, page, or supported custom post type, edit without changing the public original, review the difference against a saved baseline, and merge safely when the work is ready.
 
-Version **2.3.5** fixes backslash handling across branch/merge flows, tightens independent approval and attachment readability checks, updates translations, and verifies WordPress 7.2 compatibility.
+Version **2.3.6** adds conservative recursive container-block merging, workflow lifecycle action hooks, updated documentation, and refreshed WordPress JavaScript dependencies with security fixes.
 
 <p align="center">
   <img src=".wordpress-org/screenshot-3.png" alt="WP Branches For Post three-way merge review" width="920">
