@@ -1629,6 +1629,21 @@ try {
 	update_post_meta( $fresh_branch, \WP_Branches_For_Post\Workflow_Service::META_SCHEDULE_AT, gmdate( 'Y-m-d H:i:s', time() - 1 ) );
 	$workflow->execute_schedule( $fresh_branch, (string) get_post_meta( $fresh_branch, \WP_Branches_For_Post\Workflow_Service::META_SCHEDULE_EVENT_ID, true ) );
 	wbfp_check( 'trash' === get_post_status( $fresh_branch ) && 'Approved cron merge content' === get_post( $fresh_original )->post_content, 'Authorized cron execution merges the approved snapshot' );
+	$reject_original = wbfp_make_post();
+	$reject_branch   = $branches->create( $reject_original );
+	wbfp_check( ! is_wp_error( $reject_branch ), 'Create branch for changes-requested hook test' );
+	$reject_branch   = (int) $reject_branch;
+	$created_posts[] = $reject_branch;
+	wp_update_post(
+		array(
+			'ID'           => $reject_branch,
+			'post_content' => 'Draft needing revision',
+		)
+	);
+	wbfp_check( true === $workflow->request_review( $reject_branch ), 'Request review before requesting changes' );
+	wp_set_current_user( (int) $reviewer_id );
+	wbfp_check( true === $workflow->decide( $reject_branch, false, 'Please clarify intro' ), 'Independent reviewer can request changes' );
+	wp_set_current_user( $admin_id );
 	wbfp_check( ! empty( $workflow_hooks['wbfp_workflow_review_requested'] ), 'Workflow review-requested action hook fires' );
 	wbfp_check( ! empty( $workflow_hooks['wbfp_workflow_approved'] ), 'Workflow approved action hook fires' );
 	wbfp_check( ! empty( $workflow_hooks['wbfp_workflow_changes_requested'] ), 'Workflow changes-requested action hook fires' );
